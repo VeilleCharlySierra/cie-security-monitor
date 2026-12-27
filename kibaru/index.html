@@ -299,6 +299,23 @@ html[data-vue] .pub-case{width:160px;height:auto;flex:1;max-height:600px}
 html[data-vue] .actions{left:200px}
 html[data-vue] .echelle{left:250px!important}
 html[data-vue] .leaflet-bottom.leaflet-left{left:calc(196px * var(--z))}
+html[data-ecran="etroit"] .horloge,html[data-ecran="etroit"] .meteo,html[data-ecran="etroit"] .niveau,html[data-ecran="etroit"] .actions,html[data-ecran="etroit"] .rapport,html[data-ecran="etroit"] .leaflet-control-attribution{display:none!important}
+html[data-ecran="etroit"] .tete{padding:0 10px;gap:8px;height:60px}
+html[data-ecran="etroit"] .demo{display:none}
+html[data-ecran="etroit"] .nom-pays{font-size:8px!important;letter-spacing:0!important}
+html[data-ecran="etroit"] .urgence{right:0;top:60px}
+html[data-ecran="etroit"] .barre{top:calc(60px + var(--bande));right:0;height:auto;min-height:40px;flex-wrap:wrap;padding:5px 8px;gap:5px}
+html[data-ecran="etroit"] .deroulant{position:fixed;left:8px;right:8px;width:auto;top:calc(var(--haut,92px) + 4px);max-height:calc(100vh - var(--haut,92px) - 16px)}
+html[data-ecran="etroit"] .pub{left:8px;right:8px;width:auto;top:calc(var(--haut,52px) + 44vh + 2px);bottom:auto;height:70px;padding:3px 0 5px;border-radius:10px}
+html[data-ecran="etroit"] .pub small{margin-bottom:2px}
+html[data-ecran="etroit"] .pub-case{width:320px;max-width:calc(100% - 12px);height:50px;flex:none}
+html[data-ecran="etroit"] .colonne{left:8px;right:8px;width:auto;top:calc(var(--haut,52px) + 44vh + 78px);bottom:8px}
+html[data-ecran="etroit"] .fait .titre{font-size:13px}
+html[data-ecran="etroit"] .fait-cat,html[data-ecran="etroit"] .fait-pays,html[data-ecran="etroit"] .fait i{font-size:10.5px}
+html[data-ecran="etroit"] .retour{left:8px;top:calc(var(--haut,92px) + 6px);font-size:11.5px;padding:7px 12px 7px 8px}
+html[data-ecran="etroit"] .invite{left:50%!important;top:calc(var(--haut,52px) + 6px)!important;font-size:11.5px;padding:6px 12px}
+html[data-ecran="etroit"] .echelle{left:8px!important;bottom:auto;top:calc(var(--haut,52px) + 44vh - 30px);font-size:9px;gap:7px;padding:5px 9px}
+html[data-ecran="etroit"] .fiche{left:8px;right:8px;width:auto;top:calc(var(--haut,92px) + 6px);max-height:calc(100% - var(--haut,92px) - 14px);z-index:6}
 .retour{position:absolute;left:12px;top:max(122px,calc(102px + var(--bande)));display:none;align-items:center;gap:6px;padding:8px 15px 8px 10px;border-radius:999px;font-size:12px;font-weight:700;color:var(--encre);cursor:pointer;z-index:5}
 .retour:hover{border-color:var(--orange);color:var(--orange)}
 html[data-vue="pays"] .retour{display:inline-flex}
@@ -356,6 +373,7 @@ button.lien{border:none;background:none;font:inherit;font-weight:600;cursor:poin
 .marque .devise{font:700 14px/1 Manrope,Inter,sans-serif;color:#fff;white-space:nowrap;flex:none}
 .marque{flex:none}
 .outils .lien,.outils #deconnexion{display:none!important}
+html[data-ecran="etroit"] .marque{flex-direction:column;align-items:flex-start;gap:3px}html[data-ecran="etroit"] .marque h1{font-size:21px}html[data-ecran="etroit"] .marque .devise{font-size:10.5px}
 </style>
 </head>
 <body data-etat="ouvert">
@@ -526,7 +544,8 @@ function court(iso){return iso.slice(8,10)+'/'+iso.slice(5,7)}
 function jour(iso){return iso.slice(8,10)+'/'+iso.slice(5,7)+'/'+iso.slice(0,4)}
 function longue(iso){return jour(iso)+' à '+iso.slice(11,16)}
 var Z=1,PAIRE=372;
-function echelle(){Z=Math.max(.5,Math.min(1.1,innerWidth/1120,innerHeight/580));racine.style.setProperty('--z',Z.toFixed(3))}
+function echelle(){Z=Math.max(.5,Math.min(1.1,innerWidth/1120,innerHeight/580));
+var etroit=MULTI&&(innerWidth<760||(innerWidth<1000&&innerHeight>innerWidth));if(etroit)Z=1;if(MULTI)racine.setAttribute('data-ecran',etroit?'etroit':'large');racine.style.setProperty('--z',Z.toFixed(3))}
 echelle();
 var fiche=id('fiche'),ficheCarte=id('fiche-carte'),cible=null;
 function ouvrirFiche(o){
@@ -581,12 +600,20 @@ p.addEventListener('click',function(e){e.stopPropagation();var ouvert=p.getAttri
 liste.addEventListener('click',function(e){e.stopPropagation()});
 bloc.appendChild(p);bloc.appendChild(liste);barre.insertBefore(bloc,barre.firstChild);
 });
+var HAUT=52;
+function etroit(){return racine.getAttribute('data-ecran')==='etroit'}
+function mesurer(){
+if(!etroit())return;
+var enPays=typeof etat==='object'&&etat&&etat.pays,e=enPays?barre:(ihm.getAttribute('data-urgence')==='oui'?document.querySelector('.urgence'):document.querySelector('.tete'));
+HAUT=Math.round(e.getBoundingClientRect().bottom);racine.style.setProperty('--haut',HAUT+'px');
+}
 function serrer(){
 var z=barre.querySelector('.zone-filtre'),L=innerWidth/Z,paire=Math.round(Math.min(420,Math.max(348,L*.33)));
 barre.classList.add('mesure');
 for(var n=1;n<=6;n++){barre.setAttribute('data-serre',n);if(z.getBoundingClientRect().right/Z<=L-paire-10)break}
 barre.classList.remove('mesure');
 PAIRE=paire;racine.style.setProperty('--paire',paire+'px');
+mesurer();
 if(typeof cadrer==='function'){if(carte)carte.invalidateSize();cadrer()}
 }
 serrer();window.addEventListener('resize',function(){setTimeout(serrer,0)});if(document.fonts&&document.fonts.ready)document.fonts.ready.then(serrer);
@@ -729,6 +756,11 @@ habiller();
 cadrer=function(){
 var haut=(98+(ihm.getAttribute('data-urgence')==='oui'?30:0))*Z;
 carte.setMinZoom(0);
+if(etroit()){
+mesurer();var bb=etat.pays?BORNES[rangPays(etat.pays)]:null;
+carte.fitBounds(bb?[[bb[0],bb[1]],[bb[2],bb[3]]]:REGION,{paddingTopLeft:[8,HAUT+(etat.pays?46:40)],paddingBottomRight:[8,Math.round(innerHeight-HAUT-innerHeight*.44+46)],animate:false});
+carte.setMinZoom(carte.getZoom()-.3);return;
+}
 if(MULTI&&!etat.pays){
 carte.fitBounds(REGION,{paddingTopLeft:[Math.round(200*Z),Math.round(haut-14*Z)],paddingBottomRight:[Math.round((PAIRE+10)*Z),Math.round(14+34*Z)],animate:false});
 carte.setMinZoom(carte.getZoom()-.3);return;
@@ -768,6 +800,7 @@ var c=etat.region?[-25.7,25.2,41.9,21.1]:[-8.7,10.8,6.3,6.5],gauche=(MULTI?200:6
 if(MULTI&&!etat.pays){c=[-25.7,25.2,41.9,21.1];haut=haut-24*Z;h=innerHeight-haut-16-34*Z}
 else if(MULTI){var b=BORNES[rangPays(etat.pays)];c=[b[1]-.15,b[2]+.15,b[3]-b[1]+.3,b[2]-b[0]+.3]}
 dessin.setAttribute('viewBox',c[0]+' '+(-c[1])+' '+c[2]+' '+c[3]);
+if(etroit()){mesurer();gauche=8;haut=HAUT+(etat.pays?46:40);l=innerWidth-16;h=innerHeight*.44-(etat.pays?46:40)-46}
 var k=Math.min(l/c[2],h/c[3]),x0=gauche+(l-c[2]*k)/2,y0=haut+(h-c[3]*k)/2;
 sec.style.cssText='left:'+x0+'px;top:'+y0+'px;width:'+c[2]*k+'px;height:'+c[3]*k+'px';
 poses.forEach(function(p){p[0].style.left=(x0+(p[2]-c[0])*k)+'px';p[0].style.top=(y0+(c[1]-p[1])*k)+'px'});
@@ -813,6 +846,7 @@ var bande=MAJEURS.filter(function(u){return !nom||u.pays===nom}).map(function(u)
 if(bande)remplirBande(bande);
 ihm.setAttribute('data-urgence',bande?'oui':'non');
 if(typeof serrer==='function')serrer();
+mesurer();
 afficher();boite.scrollTop=0;if(typeof pos==='number')pos=0;if(carte)carte.invalidateSize();cadrer();
 }
 if(MULTI){
