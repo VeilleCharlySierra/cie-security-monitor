@@ -315,8 +315,8 @@ carte.fitBounds(bb?[[bb[0],bb[1]],[bb[2],bb[3]]]:REGION,{paddingTopLeft:[8,HAUT+
 carte.setMinZoom(carte.getZoom()-.3);return;
 }
 if(MULTI&&!etat.pays){
-var bas=puces.getBoundingClientRect().bottom;racine.style.setProperty('--sous-cats',Math.round(bas/Z+8)+'px');bas=id('drapeaux').getBoundingClientRect().bottom;racine.style.setProperty('--sous-drapeaux',Math.round(bas/Z+8)+'px');
-carte.fitBounds(REGION,{paddingTopLeft:[Math.round(12*Z),Math.round(bas+46*Z)],paddingBottomRight:[Math.round((PAIRE+10)*Z),Math.round(14+34*Z)],animate:false});
+var bas=puces.getBoundingClientRect().bottom;racine.style.setProperty('--sous-cats',Math.round(bas/Z+8)+'px');
+carte.fitBounds(REGION,{paddingTopLeft:[Math.round(12*Z),Math.round(bas+10*Z)],paddingBottomRight:[Math.round((PAIRE+10)*Z),Math.round(14+48*Z)],animate:false});
 carte.setMinZoom(carte.getZoom()-.3);return;
 }
 var b=MULTI?BORNES[rangPays(etat.pays)]:null;
@@ -351,7 +351,7 @@ FAITS.forEach(function(f,i){var q=el('button','fixe');q.title=f[5];q.innerHTML=b
 cadrer=function(){
 var haut=(98+(ihm.getAttribute('data-urgence')==='oui'?30:0))*Z+10,l=innerWidth-(PAIRE+10)*Z-(MULTI?GP:60)*Z,h=innerHeight-haut-16-34*Z;
 var c=etat.region?[-25.7,25.2,41.9,21.1]:[-8.7,10.8,6.3,6.5],gauche=(MULTI?GP:60)*Z;
-if(MULTI&&!etat.pays){c=[-17.9,25.2,34.1,21.1];var bas=puces.getBoundingClientRect().bottom;racine.style.setProperty('--sous-cats',Math.round(bas/Z+8)+'px');bas=id('drapeaux').getBoundingClientRect().bottom;racine.style.setProperty('--sous-drapeaux',Math.round(bas/Z+8)+'px');haut=bas+46*Z;gauche=12*Z;l=innerWidth-(PAIRE+10)*Z-24*Z;h=innerHeight-haut-16-34*Z}
+if(MULTI&&!etat.pays){c=[-17.9,25.2,34.1,21.1];var bas=puces.getBoundingClientRect().bottom;racine.style.setProperty('--sous-cats',Math.round(bas/Z+8)+'px');haut=bas+10*Z;gauche=12*Z;l=innerWidth-(PAIRE+10)*Z-24*Z;h=innerHeight-haut-16-48*Z}
 else if(MULTI){haut+=40*Z;h-=40*Z;var b=BORNES[rangPays(etat.pays)];c=[b[1]-.15,b[2]+.15,b[3]-b[1]+.3,b[2]-b[0]+.3]}
 dessin.setAttribute('viewBox',c[0]+' '+(-c[1])+' '+c[2]+' '+c[3]);
 if(etroit()){mesurer();gauche=8;haut=HAUT+(etat.pays?46:INVITE);l=innerWidth-16;h=CARTE-(etat.pays?92:INVITE+34)}
@@ -468,7 +468,12 @@ id('rapport-fermer').addEventListener('click',function(){fen.hidden=true});
 fen.addEventListener('click',function(e){if(e.target===fen)fen.hidden=true});
 document.addEventListener('keydown',function(e){if(e.key==='Escape')fen.hidden=true});
 var rap=document.querySelector('.rapport');id('theme').style.display='none';rap.classList.add('rapport-tete');id('theme').parentNode.insertBefore(rap,id('theme'));
-id('plein-fermer').addEventListener('click',function(){id('plein').hidden=true;var f=suiteAnnonce;suiteAnnonce=null;if(f)f()});
+id('plein-fermer').addEventListener('click',function(){
+var f=suiteAnnonce;suiteAnnonce=null;
+if(f&&PAR_PAGE){id('plein').classList.add('vide');f();return}
+id('plein').hidden=true;if(f)f();
+});
+window.addEventListener('pageshow',function(){id('plein').hidden=true;id('plein').classList.remove('vide')});
 id('pub').hidden=false;id('retour').hidden=false;ihm.appendChild(id('pub'));
 id('retour').addEventListener('click',allerAccueil);
 document.querySelector('.marque').addEventListener('click',allerAccueil);
