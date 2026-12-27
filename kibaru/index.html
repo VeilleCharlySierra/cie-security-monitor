@@ -274,6 +274,8 @@ html[data-vue="accueil"] .colonne{top:62px}
 @media (max-height:640px){.pub-case{height:100px}}
 .fait-pays{display:none;font-size:9px;font-weight:700;color:var(--encre);margin-left:6px}
 html[data-vue="accueil"] .fait-pays{display:inline}
+html[data-vue="accueil"] .faits{scrollbar-width:none}
+html[data-vue="accueil"] .faits::-webkit-scrollbar{display:none}
 .direct{display:none;width:7px;height:7px;border-radius:50%;background:#E5484D;margin-right:7px;vertical-align:1px;animation:direct 1.6s infinite}
 html[data-vue="accueil"] .direct{display:inline-block}
 @keyframes direct{50%{opacity:.25}}
@@ -642,8 +644,9 @@ if(carte&&points[i]){if(ok)points[i].addTo(carte);else carte.removeLayer(points[
 if(fixes[i])fixes[i].style.display=ok?'':'none';
 });
 ordre.sort(function(a,b){var x=FAITS[a][2]<FAITS[b][2]?1:-1;return etat.ordre==='recent'?x:-x});
-ordre.forEach(function(i,k){boite.insertBefore(fiches[i],vide);fiches[i].style.display=k<10?'':'none'});
-id('compte').textContent=n>10?'10 sur '+n:n+(n>1?' faits':' fait');
+var max=MULTI&&!etat.pays?40:10;   // sur l'accueil le fil défile : il montre plus de faits
+ordre.forEach(function(i,k){boite.insertBefore(fiches[i],vide);fiches[i].style.display=k<max?'':'none'});
+id('compte').textContent=n>max?max+' sur '+n:n+(n>1?' faits':' fait');
 vide.style.display=n?'none':'block';
 var actif=CATS.some(function(c){return !etat.cats[c[0]]})||etat.ordre!=='recent';
 id('bouton-filtre').classList.toggle('actif',actif);
@@ -765,10 +768,25 @@ if(nom){METEO=nom===ICI?METEO_ICI:(CAPITALES[nom]||METEO_ICI);mv=0;releves=null;
 try{history.replaceState(null,'',nom?'#'+adresse(nom):location.pathname+location.search)}catch(e){}
 ihm.setAttribute('data-urgence',nom===ICI&&URGENCE_ICI?'oui':'non');
 if(typeof serrer==='function')serrer();
-afficher();if(carte)carte.invalidateSize();cadrer();
+afficher();boite.scrollTop=0;if(typeof pos==='number')pos=0;if(carte)carte.invalidateSize();cadrer();
 }
 if(MULTI){
 id('pub').hidden=false;
+var pause=false,pos=0,avant=0,attente=0;
+['mouseenter','touchstart','focusin'].forEach(function(t){boite.addEventListener(t,function(){pause=true},{passive:true})});
+['mouseleave','touchend','focusout'].forEach(function(t){boite.addEventListener(t,function(){pause=false;pos=boite.scrollTop},{passive:true})});
+(function defiler(t){
+var dt=Math.min(100,t-avant||0);avant=t;
+if(!etat.pays&&!pause&&!etat.q&&boite.scrollHeight>boite.clientHeight+2){
+if(attente>0)attente-=dt;
+else{
+pos+=dt*.028;boite.scrollTop=pos;
+if(pos>=boite.scrollHeight-boite.clientHeight){attente=2500;pos=-1}
+}
+if(pos<0&&attente<=0){pos=0;boite.scrollTop=0;attente=1500}
+}
+requestAnimationFrame(defiler);
+})(0);
 var voulu=(location.hash||'').slice(1),depart=null;
 ZONES.forEach(function(p){if(voulu&&adresse(p[0])===voulu)depart=p[0]});
 ouvrirPays(depart);
