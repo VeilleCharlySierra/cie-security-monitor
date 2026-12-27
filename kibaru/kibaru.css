@@ -46,6 +46,8 @@ html[data-region="oui"] .carte .ville{display:none}
 .leaflet-tooltip.bulle::before{display:none}
 .leaflet-tooltip.bulle b{font-weight:600}
 .echelle{position:absolute;left:112px;bottom:22px;display:flex;align-items:center;gap:10px;padding:6px 11px;border-radius:999px;font-size:9.5px;font-weight:600;color:var(--gris);white-space:nowrap}
+.echelle-titre{color:var(--encre);font-weight:700}
+html:not([data-vue]) .echelle-titre{display:none}
 .echelle i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px;vertical-align:-1px;border:1px solid var(--limite)}
 .ville{position:absolute;transform:translate(-50%,7px);font-size:9.5px;font-weight:500;letter-spacing:.02em;color:var(--gris);white-space:nowrap;pointer-events:none}
 .leaflet-marker-icon .ville{position:static;display:block;width:max-content}
@@ -305,6 +307,8 @@ html[data-ecran="etroit"] .fait-cat,html[data-ecran="etroit"] .fait-pays,html[da
 html[data-ecran="etroit"] .retour{left:8px;top:calc(var(--haut,160px) + 6px);font-size:11.5px;padding:7px 12px 7px 8px}
 html[data-ecran="etroit"] .invite{left:50%!important;top:calc(var(--haut,60px) + 6px)!important;font-size:11.5px;padding:6px 12px}
 html[data-ecran="etroit"] .echelle{left:8px!important;bottom:auto;top:calc(var(--haut,60px) + var(--carte,300px) - 30px);font-size:9px;gap:7px;padding:5px 9px}
+html[data-ecran="etroit"] .echelle{font-size:min(9px,2.25vw)!important;gap:min(7px,1.5vw)!important;max-width:calc(100% - 16px)}
+html[data-ecran="etroit"] .echelle i{margin-right:3px}
 html[data-ecran="etroit"] .actions{left:auto;right:8px;bottom:auto;top:calc(var(--haut,60px) + var(--carte,300px) - 104px)}
 html[data-ecran="etroit"] .fiche{left:8px;right:8px;width:auto;top:calc(var(--haut,160px) + 6px);max-height:calc(100% - var(--haut,160px) - 14px);z-index:6}
 html[data-vue] .nom-pays{font-size:calc(10.5px * var(--z))}
@@ -387,11 +391,10 @@ html[data-vue="accueil"] .drapeaux{display:flex}
 .drapeau:hover,.drapeau:focus-visible{border-color:var(--orange);background:var(--verre)}
 html[data-vue="accueil"][data-ecran="large"] .choix-cats{display:none!important}
 html[data-vue="accueil"][data-ecran="large"] .invite{top:calc(62px + var(--bande))!important;bottom:auto;left:calc((100% - var(--paire,372px))/2)!important;transform:translateX(-50%);white-space:nowrap;font-size:12px;padding:7px 16px}
-html[data-vue="accueil"][data-ecran="large"] .echelle{left:auto!important;right:calc(var(--paire,372px) + 14px);bottom:auto;top:var(--sous-drapeaux,240px)}
-html[data-vue="accueil"][data-ecran="large"] .drapeaux{left:calc((100% - var(--paire,372px))/2);right:auto;transform:translateX(-50%);display:grid;grid-template-columns:repeat(7,62px);gap:4px 0;justify-content:center}
-html[data-vue="accueil"][data-ecran="large"] .drapeau{width:62px;font-size:8.5px;padding:3px 0 2px;gap:3px}
-html[data-vue="accueil"][data-ecran="large"] .drapeau span{white-space:nowrap}
-html[data-vue="accueil"][data-ecran="large"] .drapeau svg{width:33px;height:22px}
+html[data-vue="accueil"][data-ecran="large"] .echelle{left:auto!important;right:calc(var(--paire,372px) + 14px);bottom:auto;top:calc(var(--sous-cats,140px) + 2px)}
+html[data-vue="accueil"][data-ecran="large"] .drapeaux{right:auto;display:grid;grid-template-columns:repeat(7,37px);gap:3px 0;justify-content:start}
+html[data-vue="accueil"][data-ecran="large"] .drapeau{width:37px;font-size:7px;padding:3px 0 2px;gap:2px}
+html[data-vue="accueil"][data-ecran="large"] .drapeau svg{width:28px;height:19px}
 html[data-ecran="etroit"] .drapeaux{left:6px;right:6px;top:calc(var(--haut,60px) + var(--carte,300px) + 2px);gap:2px 0;display:none}
 html[data-ecran="etroit"][data-vue="accueil"] .drapeaux{display:grid;grid-template-columns:repeat(7,1fr)}
 html[data-ecran="etroit"] .drapeau{width:auto;min-width:0;padding:2px 0;border:none}

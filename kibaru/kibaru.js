@@ -362,6 +362,13 @@ poses.forEach(function(p){p[0].style.left=(x0+(p[2]-c[0])*k)+'px';p[0].style.top
 cadrer();
 window.addEventListener('resize',function(){echelle();cadrer()});
 }
+{
+var cadrerBrut=cadrer;
+cadrer=function(){
+SOUS_LEGENDE=false;cadrerBrut();
+if(MULTI&&!etat.pays&&!etroit()&&legendeSurPays()){SOUS_LEGENDE=true;cadrerBrut()}
+};
+}
 afficher();
 var METEO_ICI=METEO,CAPITALES={'Bénin':[['Cotonou',6.37,2.39],['Porto-Novo',6.5,2.63]],'Burkina Faso':[['Ouagadougou',12.37,-1.52],['Bobo-Dioulasso',11.18,-4.29]],'Cabo Verde':[['Praia',14.93,-23.51]],'Gambie':[['Banjul',13.45,-16.58]],'Ghana':[['Accra',5.6,-.19],['Kumasi',6.69,-1.62]],'Guinée':[['Conakry',9.64,-13.58]],'Guinée-Bissau':[['Bissau',11.86,-15.6]],'Liberia':[['Monrovia',6.3,-10.8]],'Mali':[['Bamako',12.64,-8]],'Niger':[['Niamey',13.51,2.11]],'Nigeria':[['Abuja',9.06,7.49],['Lagos',6.52,3.38]],'Sénégal':[['Dakar',14.72,-17.47]],'Sierra Leone':[['Freetown',8.47,-13.23]],'Togo':[['Lomé',6.13,1.22]]};
 var MAJEURS=(window.FAITS_MAJEURS||[]).filter(function(u){return u&&u.texte&&rangPays(u.pays)>=0});
@@ -430,10 +437,25 @@ ouvrirPays(nom);if(fait!=null)choisir(fait,false);
 });
 }
 function allerAccueil(){if(PAGE_PAYS)location.href='../';else ouvrirPays(null)}
-function placeAccueil(){
+var SOUS_LEGENDE=false;
+function legendeSurPays(){
+var r=document.querySelector('.echelle').getBoundingClientRect();if(!r.width||!document.elementsFromPoint)return false;
+for(var i=0;i<=10;i++)for(var j=0;j<=2;j++){
+var e=document.elementsFromPoint(r.left+2+(r.width-4)*i/10,r.top+2+(r.height-4)*j/2);
+for(var q=0;q<e.length;q++)if(e[q].classList&&e[q].classList.contains('zone'))return true;
+}
+return false;
+}
+function placeAccueil(){var p=placeSansLegende();if(SOUS_LEGENDE)p.haut+=document.querySelector('.echelle').getBoundingClientRect().height+6*Z;return p}
+function placeSansLegende(){
 var bas=document.querySelector('.invite').getBoundingClientRect().bottom;racine.style.setProperty('--sous-cats',Math.round(bas/Z+8)+'px');
-var d=id('drapeaux').getBoundingClientRect(),h=d.width?d.bottom:bas;racine.style.setProperty('--sous-drapeaux',Math.round(h/Z+8)+'px');
-return {haut:h-2*Z,gauche:12*Z};
+var d=id('drapeaux').getBoundingClientRect(),ici={haut:bas,gauche:12*Z};
+if(!d.width)return ici;
+var l=innerWidth-(PAIRE+10)*Z-24*Z,h=innerHeight-(bas+10*Z)-18*Z,large=Math.min(l,h/.645);
+if(12*Z+(l-large)/2+large*.331>=d.right+4)return ici;
+var g=d.right+4-large*.331,l2=Math.min(l-(g-12*Z),h/.645);g=d.right+4-l2*.331;l2=Math.min(l-(g-12*Z),h/.645);
+var l3=Math.min(l,(h-(d.bottom-2*Z-bas))/.645);
+return l2>=l3?{haut:bas,gauche:g}:{haut:d.bottom-2*Z,gauche:12*Z};
 }
 var SEUIL_NIVEAU=.3;   // part des zones à partir de laquelle un niveau devient celui du pays
 function ouvrirPays(nom){
