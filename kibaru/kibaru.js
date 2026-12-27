@@ -432,13 +432,8 @@ ouvrirPays(nom);if(fait!=null)choisir(fait,false);
 function allerAccueil(){if(PAGE_PAYS)location.href='../';else ouvrirPays(null)}
 function placeAccueil(){
 var bas=document.querySelector('.invite').getBoundingClientRect().bottom;racine.style.setProperty('--sous-cats',Math.round(bas/Z+8)+'px');
-var d=id('drapeaux').getBoundingClientRect(),ici={haut:bas,gauche:12*Z};
-if(!d.width)return ici;
-var l=innerWidth-(PAIRE+10)*Z-24*Z,h=innerHeight-(bas+10*Z)-18*Z,large=Math.min(l,h/.645);
-if(12*Z+(l-large)/2+large*.331>=d.right+4)return ici;
-var g=d.right+4-large*.331,l2=Math.min(l-(g-12*Z),h/.645);g=d.right+4-l2*.331;l2=Math.min(l-(g-12*Z),h/.645);
-var l3=Math.min(l,(h-(d.bottom-2*Z-bas))/.645);
-return l2>=l3?{haut:bas,gauche:g}:{haut:d.bottom-2*Z,gauche:12*Z};
+var d=id('drapeaux').getBoundingClientRect(),h=d.width?d.bottom:bas;racine.style.setProperty('--sous-drapeaux',Math.round(h/Z+8)+'px');
+return {haut:h-2*Z,gauche:12*Z};
 }
 var SEUIL_NIVEAU=.3;   // part des zones à partir de laquelle un niveau devient celui du pays
 function ouvrirPays(nom){
