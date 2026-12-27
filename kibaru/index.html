@@ -292,6 +292,11 @@ html[data-vue="accueil"] .contour-civ{stroke:var(--encre)!important;stroke-width
 html[data-vue="accueil"] .echelle{left:66px}
 html[data-vue="pays"]:not([data-civ="oui"]) .contour-civ,html[data-vue="pays"]:not([data-civ="oui"]) .carte .ville{display:none!important}
 .invite{position:absolute;left:50%;top:58px;transform:translateX(-50%);padding:7px 16px;border-radius:999px;font-size:12px;font-weight:600;color:var(--encre);white-space:nowrap;display:none}
+.retour{position:absolute;left:12px;top:max(122px,calc(102px + var(--bande)));display:none;align-items:center;gap:6px;padding:8px 15px 8px 10px;border-radius:999px;font-size:12px;font-weight:700;color:var(--encre);cursor:pointer;z-index:5}
+.retour:hover{border-color:var(--orange);color:var(--orange)}
+html[data-vue="pays"] .retour{display:inline-flex}
+html[data-vue="pays"] #region,html[data-vue="accueil"] #region{display:none}
+html[data-vue] .marque{cursor:pointer}
 html[data-vue="accueil"] .invite{display:block;left:calc(50% - var(--paire,372px)/2)}
 .rond[aria-pressed="true"]{border-color:var(--orange);box-shadow:0 0 0 1px var(--orange),var(--ombre);color:var(--orange)}
 .rond[aria-expanded="true"]{border-color:var(--orange);box-shadow:0 0 0 1px var(--orange),var(--ombre)}
@@ -433,7 +438,8 @@ button.lien{border:none;background:none;font:inherit;font-weight:600;cursor:poin
 <small>Contenu à définir ensemble.</small>
 </section>
 <div class="echelle verre" aria-label="Stabilité des zones"><span><i style="background:var(--n-stable)"></i>Stable</span><span><i style="background:var(--n-vigilance)"></i>Vigilance</span><span><i style="background:var(--n-eleve)"></i>Élevé</span><span><i style="background:var(--n-critique)"></i>Critique</span><span>· niveaux d'exemple</span></div>
-<div class="invite verre">Cliquez sur un pays pour l'ouvrir</div>
+<div class="invite verre">Cliquez sur un pays pour voir son actualité</div>
+<button class="retour verre" id="retour" hidden><svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>Carte de l'Afrique de l'Ouest</button>
 <section class="espace verre" id="espace" hidden>
 <div class="info-tete"><h3>Mon espace</h3><button class="fermer" id="espace-fermer" aria-label="Fermer">×</button></div>
 <p id="espace-compte"></p>
@@ -797,7 +803,9 @@ if(typeof serrer==='function')serrer();
 afficher();boite.scrollTop=0;if(typeof pos==='number')pos=0;if(carte)carte.invalidateSize();cadrer();
 }
 if(MULTI){
-id('pub').hidden=false;
+id('pub').hidden=false;id('retour').hidden=false;
+id('retour').addEventListener('click',function(){ouvrirPays(null)});
+document.querySelector('.marque').addEventListener('click',function(){ouvrirPays(null)});
 var pause=false,pos=0,avant=0,attente=0;
 ['mouseenter','touchstart','focusin'].forEach(function(t){boite.addEventListener(t,function(){pause=true},{passive:true})});
 ['mouseleave','touchend','focusout'].forEach(function(t){boite.addEventListener(t,function(){pause=false;pos=boite.scrollTop},{passive:true})});
