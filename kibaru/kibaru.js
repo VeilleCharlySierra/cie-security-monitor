@@ -606,9 +606,9 @@ window.MATRICE={"regles":{"duree":{"critique":168,"eleve":120,"vigilance":72},"f
     var R=M.regles,EV=M.evenements||{};
     // lecture de la matrice : points nationaux et niveau local que déclenche un fait, d'après ses lignes
     faits=faits.map(function(f){
-      var nat=0,g=0,lib='';
-      (f.ev||[]).forEach(function(c){var e=EV[c];if(!e)return;if(e[1]>nat){nat=e[1];lib=e[0]}var r=RG[e[2]]||0;if(r>g){g=r;if(!nat)lib=e[0]}});
-      return nat||g?{pays:f.pays,zone:f.zone,lat:f.lat,lon:f.lon,t:f.t,frontiere:f.frontiere,commune:f.commune||'',titre:f.titre,nat:nat,g:NOM[g],ligne:lib}:null;
+      var nat=0,g=0,lib='',nats=[];
+      (f.ev||[]).forEach(function(c){var e=EV[c];if(!e)return;if(e[1])nats.push([c,e[1]]);if(e[1]>nat){nat=e[1];lib=e[0]}var r=RG[e[2]]||0;if(r>g){g=r;if(!nat)lib=e[0]}});
+      return nat||g?{nats:nats,pays:f.pays,zone:f.zone,lat:f.lat,lon:f.lon,t:f.t,frontiere:f.frontiere,commune:f.commune||'',titre:f.titre,nat:nat,g:NOM[g],ligne:lib}:null;
     }).filter(Boolean);
     // rang encore tenu par un fait de rang r, âgé de `age` heures : il descend d'un cran à la fois
     function tenue(r,age,ops){var f=ops?R.facteur_ops:1;while(r>0){var d=R.duree[NOM[r]]*f;if(age<d)return r;age-=d;r--}return 0}
@@ -617,7 +617,7 @@ window.MATRICE={"regles":{"duree":{"critique":168,"eleve":120,"vigilance":72},"f
       var pal=p>=12?[[12,R.absolu],[6,R.duree.critique],[2,R.duree.eleve]]:p>=6?[[6,R.duree.critique],[2,R.duree.eleve]]:[[2,R.duree.vigilance]];
       for(var i=0;i<pal.length;i++){if(age<pal[i][1])return pal[i][0];age-=pal[i][1]}return 0}
     function unPays(nom,t){
-      var P=M.pays[nom],part=R.budget_territoire/P.zones,ent={},zonesVues={},nat=0,cause=null;
+      var P=M.pays[nom],part=R.budget_territoire/P.zones,ent={},natLignes={},nat=0,cause=null;
       function entite(cle,poids,plancher,zone,genre){return ent[cle]||(ent[cle]={poids:poids,plancher:plancher,ops:plancher>=2,zone:zone,genre:genre,rang:0,fait:null,jours:{},communes:{}})}
       P.villes.forEach(function(v){var E=entite('v:'+v.nom,v.poids,RG[P.planchers[v.zone]]||0,v.zone,'ville');E.capitale=v.role!=='ville';E.quartiers=(v.quartiers||[]).map(simple)});
       Object.keys(P.planchers).forEach(function(z){entite('z:'+z,part,RG[P.planchers[z]],z,'zone')});
@@ -625,8 +625,11 @@ window.MATRICE={"regles":{"duree":{"critique":168,"eleve":120,"vigilance":72},"f
       faits.forEach(function(f){
         if(f.pays!==nom||!(f.t<=t))return;
         var age=(t-f.t)/H;
-        if(f.nat){var pts=tenueNat(f.nat,age);if(pts){nat+=pts;if(!cause||pts>cause.pts||(pts===cause.pts&&f.t>cause.f.t))cause={pts:pts,f:f}}}
+        // une ligne nationale compte une seule fois, même si plusieurs faits y correspondent (comme le Oui/Non du calculateur)
+        f.nats.forEach(function(n){var pts=tenueNat(n[1],age);if(!pts)return;if(!(natLignes[n[0]]>=pts))natLignes[n[0]]=pts;if(!cause||pts>cause.pts||(pts===cause.pts&&f.t>cause.f.t))cause={pts:pts,f:f}});
         var r0=RG[f.g]||0;if(!r0)return;
+        // un fait local sans position ni zone connue ne peut être rattaché à aucune localité : il n'est pas compté
+        if(!f.frontiere&&!f.zone&&!(isFinite(f.lat)&&isFinite(f.lon)))return;
         var E=null;
         if(f.frontiere)E=ent['f:'+f.frontiere]||null;
         if(!E){
@@ -641,6 +644,7 @@ window.MATRICE={"regles":{"duree":{"critique":168,"eleve":120,"vigilance":72},"f
         if(r>E.rang||(r===E.rang&&r&&E.fait&&f.t>E.fait.t)){E.rang=r;E.fait=f}
         if(age<=R.repetition.jours*24)E.jours[Math.floor(f.t/864e5)]=1;
       });
+      Object.keys(natLignes).forEach(function(c){nat+=natLignes[c]});
       var fort=0,faible=0,planch=0,zones={},haut=null,touchees=0,capitales=0,hautCap=null;
       Object.keys(ent).forEach(function(c){
         var E=ent[c],cs=Object.keys(E.communes);
@@ -663,7 +667,7 @@ window.MATRICE={"regles":{"duree":{"critique":168,"eleve":120,"vigilance":72},"f
       // exception : une capitale au niveau Critique pèse toujours, même seule
       var assez=touchees>=R.localites_min;if(!assez){fort=capitales;faible=0}
       var base=Math.min(R.plafond_planchers,Math.min(planch,R.plafond_planchers)+Math.min(faible,R.plafond_faible)),score=base+fort+nat;
-      var rang=score>=R.seuils[2]?3:score>=R.seuils[1]?2:score>=R.seuils[0]?1:0;
+      var sc=score+1e-9,rang=sc>=R.seuils[2]?3:sc>=R.seuils[1]?2:sc>=R.seuils[0]?1:0;   // marge contre les arrondis de calcul
       return {rang:rang,score:Math.round(score*10)/10,zones:zones,cause:cause,haut:assez?haut:hautCap,detail:{localites:touchees,national:nat,faits:Math.round(fort*10)/10,signaux:Math.round(Math.min(faible,R.plafond_faible)*10)/10,planchers:Math.round(Math.min(planch,R.plafond_planchers)*10)/10}};
     }
     function depuis(t,f){var h=(t-f.t)/H;return h<1?"il y a moins d'une heure":h<48?'il y a '+Math.floor(h)+' h':'il y a '+Math.floor(h/24)+' jours'}
