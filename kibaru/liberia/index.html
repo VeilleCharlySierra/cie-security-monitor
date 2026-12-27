@@ -398,10 +398,10 @@ html[data-vue="accueil"] .drapeaux{display:flex}
 html[data-vue="accueil"][data-ecran="large"] .invite{top:var(--sous-drapeaux,200px)!important}
 html[data-ecran="etroit"] .drapeaux{left:6px;right:6px;top:calc(var(--haut,60px) + var(--carte,300px) + 2px);gap:2px 0;display:none}
 html[data-ecran="etroit"][data-vue="accueil"] .drapeaux{display:grid;grid-template-columns:repeat(7,1fr)}
-html[data-ecran="etroit"] .drapeau{width:auto;min-width:0;font-size:7.5px;padding:2px 0 1px;gap:2px;border:none}
-html[data-ecran="etroit"] .drapeau span{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-html[data-ecran="etroit"] .drapeau svg{width:28px;height:19px}
-html[data-ecran="etroit"] .invite{white-space:normal;text-align:center;width:calc(100% - 24px);max-width:340px;line-height:1.25}
+html[data-ecran="etroit"] .drapeau{width:auto;min-width:0;padding:2px 0;border:none}
+html[data-ecran="etroit"] .drapeau span{display:none}
+html[data-ecran="etroit"] .drapeau svg{width:30px;height:20px}
+html[data-ecran="etroit"] .invite{white-space:nowrap;text-align:center;font-size:min(11px,2.6vw)!important;padding:4px 10px!important;line-height:1.2;top:calc(var(--haut,60px) + 4px)!important}
 .retour{position:absolute;left:12px;top:max(122px,calc(102px + var(--bande)));display:none;align-items:center;gap:6px;padding:8px 15px 8px 10px;border-radius:999px;font-size:12px;font-weight:700;color:var(--encre);cursor:pointer;z-index:5}
 .retour:hover{border-color:var(--orange);color:var(--orange)}
 html[data-vue="pays"] .retour{display:inline-flex}
@@ -721,7 +721,7 @@ HAUT=Math.round(e.getBoundingClientRect().bottom)+(enPays?58:0);racine.style.set
 var drap=enPays?0:Math.round(id('drapeaux').getBoundingClientRect().height||88)+6;racine.style.setProperty('--drap',drap+'px');
 if(enPays){racine.setAttribute('data-pub','aucune');CARTE=Math.round(Math.max(200,innerHeight-HAUT-8))}
 else{
-INVITE=Math.round(document.querySelector('.invite').getBoundingClientRect().height||40)+12;
+INVITE=Math.round(document.querySelector('.invite').getBoundingClientRect().height||22)+8;
 var besoin=INVITE+Math.round((innerWidth-16)*.645)+34,libre=innerHeight-HAUT-drap-8;
 CARTE=Math.round(Math.max(180,Math.min(besoin,libre-128)));
 var pubh=Math.max(72,libre-CARTE-4),caseh=pubh-22,pave=caseh>=250;
