@@ -338,7 +338,7 @@ html[data-vue="accueil"] .choix-cats{display:flex}
 html[data-ecran="etroit"] .choix-cats{left:0;right:0;top:calc(60px + var(--bande));height:40px;padding:6px 8px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
 html[data-ecran="etroit"] .choix-cats::-webkit-scrollbar{display:none}
 html[data-ecran="etroit"] .pastille{flex:none;font-size:12px}
-html[data-ecran="etroit"] .colonne .volet,html[data-ecran="etroit"] .pub,html[data-ecran="etroit"] .choix-cats{display:none!important}
+html[data-ecran="etroit"] .colonne .volet,html[data-ecran="etroit"] .choix-cats{display:none!important}
 .plein{position:fixed;inset:0;z-index:2000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:var(--fond);color:var(--gris);pointer-events:auto}
 .plein[hidden]{display:none}
 .plein small{font-size:11px}
@@ -639,7 +639,7 @@ function mesurer(){
 if(!etroit())return;
 var enPays=typeof etat==='object'&&etat&&etat.pays,e=enPays?barre:(ihm.getAttribute('data-urgence')==='oui'?document.querySelector('.urgence'):document.querySelector('.tete'));
 HAUT=Math.round(e.getBoundingClientRect().bottom)+(enPays?58:0);racine.style.setProperty('--haut',HAUT+'px');
-CARTE=Math.round(Math.max(200,innerHeight-HAUT-8));racine.style.setProperty('--carte',CARTE+'px');
+var pubH=innerHeight>=760?128:78;CARTE=Math.round(Math.max(200,innerHeight-HAUT-pubH-8));racine.style.setProperty('--carte',CARTE+'px');
 }
 function serrer(){
 var z=barre.querySelector('.zone-filtre'),L=innerWidth/Z,paire=Math.round(Math.min(420,Math.max(348,L*.33)));
