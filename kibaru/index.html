@@ -41,6 +41,13 @@ button{cursor:pointer}
 .zone.n-eleve{fill:var(--n-eleve)}
 .zone.n-critique{fill:var(--n-critique)}
 .zone:hover{stroke:var(--encre);stroke-width:1.2px}
+.zone.choisie{stroke:var(--encre);stroke-width:2px}
+html[data-vue="pays"] .zone{cursor:pointer}
+html[data-vue="accueil"] .zone,html[data-vue="accueil"] .zone:hover{stroke:var(--n-stable);stroke-width:.7px}
+html[data-vue="accueil"] .zone.n-vigilance{stroke:var(--n-vigilance)}
+html[data-vue="accueil"] .zone.n-eleve{stroke:var(--n-eleve)}
+html[data-vue="accueil"] .zone.n-critique{stroke:var(--n-critique)}
+html[data-vue="accueil"] .leaflet-marker-pane,html[data-vue="accueil"] .leaflet-marker-pane *,html[data-vue="accueil"] .fixe{pointer-events:none!important}
 .frontiere{fill:none;stroke:var(--encre);stroke-width:1.5px;stroke-opacity:.95;vector-effect:non-scaling-stroke;stroke-linejoin:round;pointer-events:none}
 html:not([data-region="oui"]) .reg,html:not([data-region="oui"]) .nom-pays{display:none}
 html[data-region="oui"] .carte .ville{display:none}
@@ -426,7 +433,7 @@ button.lien{border:none;background:none;font:inherit;font-weight:600;cursor:poin
 <small>Contenu à définir ensemble.</small>
 </section>
 <div class="echelle verre" aria-label="Stabilité des zones"><span><i style="background:var(--n-stable)"></i>Stable</span><span><i style="background:var(--n-vigilance)"></i>Vigilance</span><span><i style="background:var(--n-eleve)"></i>Élevé</span><span><i style="background:var(--n-critique)"></i>Critique</span><span>· niveaux d'exemple</span></div>
-<div class="invite verre">Choisissez un pays sur la carte</div>
+<div class="invite verre">Cliquez sur un pays pour l'ouvrir</div>
 <section class="espace verre" id="espace" hidden>
 <div class="info-tete"><h3>Mon espace</h3><button class="fermer" id="espace-fermer" aria-label="Fermer">×</button></div>
 <p id="espace-compte"></p>
@@ -609,7 +616,9 @@ var niveau=id('niveau'),rang=Math.max(0,NIVEAUX.map(function(n){return n[0]}).in
 niveau.setAttribute('data-niveau',NIVEAUX[rang][0]);id('niveau-nom').textContent=NIVEAUX[rang][1];
 var boite=id('faits'),vide=id('vide'),fiches=[],points=[],fixes=[];
 var PAYS_FAIT=FAITS.map(function(f){return paysDe(f[3],f[4])});
-var etat={q:'',cats:{},periode:'1 mois',ordre:'recent',region:false,pays:null};
+function zoneDe(lat,lon,nom){var k=rangPays(nom);if(k<0)return '';var zs=ZONES[k][1];for(var b=0;b<zs.length;b++)for(var c=0;c<zs[b][1].length;c++)if(dedans(lat,lon,zs[b][1][c]))return zs[b][0];return ''}
+var ZONE_FAIT=MULTI?FAITS.map(function(f,i){return zoneDe(f[3],f[4],PAYS_FAIT[i])}):[];
+var etat={q:'',cats:{},periode:'1 mois',ordre:'recent',region:false,pays:null,zone:null};
 CATS.forEach(function(c){
 etat.cats[c[0]]=true;
 var l=el('label'),x=el('input');x.type='checkbox';x.name='cat';x.value=c[0];x.checked=true;
@@ -637,7 +646,7 @@ if(carte&&deplacer)carte.flyTo([f[3],f[4]],Math.max(carte.getZoom(),8.5),{durati
 function afficher(){
 var depuis=REFERENCE-JOURS[etat.periode]*864e5,ordre=[],n=0;
 FAITS.forEach(function(f,i){
-var ok=(MULTI?(!etat.pays||PAYS_FAIT[i]===etat.pays):(etat.region||PAYS_FAIT[i]===ICI))&&etat.cats[f[0]]&&Date.parse(f[2]+'Z')>=depuis&&(!etat.q||(f[5]+' '+f[1]+' '+f[6]).toLowerCase().indexOf(etat.q)>-1);
+var ok=(MULTI?((!etat.pays||PAYS_FAIT[i]===etat.pays)&&(!etat.zone||ZONE_FAIT[i]===etat.zone)):(etat.region||PAYS_FAIT[i]===ICI))&&etat.cats[f[0]]&&Date.parse(f[2]+'Z')>=depuis&&(!etat.q||(f[5]+' '+f[1]+' '+f[6]).toLowerCase().indexOf(etat.q)>-1);
 fiches[i].style.display=ok?'':'none';
 if(ok){n++;ordre.push(i)}
 if(carte&&points[i]){if(ok)points[i].addTo(carte);else carte.removeLayer(points[i])}
@@ -694,7 +703,7 @@ carte=L.map('carte',{center:[7.54,-5.56],zoom:7,zoomSnap:.1,zoomDelta:.5,maxZoom
 L.control.attribution({position:'bottomleft',prefix:false}).addAttribution('limites : geoBoundaries &middot; Leaflet').addTo(carte);
 ZONES.forEach(function(p,k){p[1].forEach(function(z){
 var n=niveauDe(p[0],z[0]);
-L.polygon(z[1].map(function(r){return [r]}),{className:'zone n-'+n+' p-'+k+(p[0]===ICI?'':' reg')}).bindTooltip('<b>'+z[0]+'</b> · '+p[0]+' — '+NOMS_NIVEAUX[n],{sticky:true,className:'bulle',opacity:1}).on('click',function(){if(MULTI&&!etat.pays)ouvrirPays(p[0])}).addTo(carte);
+L.polygon(z[1].map(function(r){return [r]}),{className:'zone n-'+n+' p-'+k+(p[0]===ICI?'':' reg')}).bindTooltip(function(){return MULTI&&!etat.pays?'<b>'+p[0]+'</b>':'<b>'+z[0]+'</b> · '+p[0]+' — '+NOMS_NIVEAUX[n]},{sticky:true,className:'bulle',opacity:1}).on('click',function(e){if(MULTI)clicZone(k,z[0],e.target._path)}).addTo(carte);
 })});
 FRONTIERES.forEach(function(p,k){L.polygon(p.map(function(r){return [r]}),{className:'frontiere reg p-'+(k+1),fill:false,interactive:false}).addTo(carte)});
 masque=trait=L.polygon(CIV,{weight:1.6,opacity:.95,fill:false,interactive:false,className:'contour-civ'}).addTo(carte);
@@ -725,14 +734,14 @@ window.addEventListener('resize',function(){echelle();carte.invalidateSize();cad
 var zone=document.querySelector('.carte'),sec=id('secours'),poses=[];
 id('carte').style.pointerEvents='none';   // sans la carte interactive, les clics vont au dessin
 var chemins='';
-ZONES.forEach(function(p,k){p[1].forEach(function(z){
+ZONES.forEach(function(p,k){p[1].forEach(function(z,j){
 var n=niveauDe(p[0],z[0]);
-chemins+='<path class="zone n-'+n+' p-'+k+(p[0]===ICI?'':' reg')+'" d="'+z[1].map(function(r){return 'M'+r.map(function(q){return q[1]+','+(-q[0])}).join('L')+'Z'}).join('')+'"><title>'+z[0].replace(/&/g,'&amp;').replace(/</g,'&lt;')+' · '+p[0]+' — '+NOMS_NIVEAUX[n]+'</title></path>';
+chemins+='<path data-zone="'+j+'" class="zone n-'+n+' p-'+k+(p[0]===ICI?'':' reg')+'" d="'+z[1].map(function(r){return 'M'+r.map(function(q){return q[1]+','+(-q[0])}).join('L')+'Z'}).join('')+'"><title>'+z[0].replace(/&/g,'&amp;').replace(/</g,'&lt;')+' · '+p[0]+' — '+NOMS_NIVEAUX[n]+'</title></path>';
 })});
 FRONTIERES.forEach(function(p,k){chemins+='<path class="frontiere reg p-'+(k+1)+'" d="'+p.map(function(r){return 'M'+r.map(function(q){return q[1]+','+(-q[0])}).join('L')+'Z'}).join('')+'"/>'});
 sec.innerHTML='<svg preserveAspectRatio="none" aria-hidden="true">'+chemins+'<polygon class="contour-civ" points="'+CIV.map(function(p){return p[1]+','+(-p[0])}).join(' ')+'"/></svg>';
 var dessin=sec.firstChild;
-sec.addEventListener('click',function(e){var z=e.target.closest&&e.target.closest('.zone'),m=z&&/p-(\d+)/.exec(z.getAttribute('class'));if(m&&MULTI&&!etat.pays)ouvrirPays(ZONES[+m[1]][0])});
+sec.addEventListener('click',function(e){var z=e.target.closest&&e.target.closest('.zone'),m=z&&/p-(\d+)/.exec(z.getAttribute('class'));if(m&&MULTI)clicZone(+m[1],ZONES[+m[1]][1][+z.getAttribute('data-zone')][0],z)});
 function poser(e,lat,lon){poses.push([e,lat,lon]);zone.appendChild(e)}
 VILLES.forEach(function(v){poser(el('span','ville',v[0]),v[1],v[2])});
 CENTRES.forEach(function(c){poser(el('span','nom-pays',c[0]),c[1],c[2])});
@@ -755,14 +764,31 @@ var METEO_ICI=METEO,CAPITALES={'Bénin':[['Cotonou',6.37,2.39],['Porto-Novo',6.5
 var URGENCE_ICI=ihm.getAttribute('data-urgence')==='oui';
 var feuillePays=document.createElement('style');document.head.appendChild(feuillePays);
 function adresse(nom){return nom.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z]+/g,'-')}
+function clicZone(k,zone,trace){
+if(!etat.pays){ouvrirPays(ZONES[k][0]);return}
+var deja=etat.zone===zone;
+[].forEach.call(document.querySelectorAll('.zone.choisie'),function(x){x.classList.remove('choisie')});
+etat.zone=deja?null:zone;
+if(!deja&&trace){trace.classList.add('choisie');if(trace.parentNode)trace.parentNode.appendChild(trace)}
+fermerFiche();titreFaits();afficher();
+}
+function titreFaits(){id('titre-faits').textContent=!etat.pays?'EN DIRECT · DERNIERS FAITS':'DERNIERS FAITS · '+(etat.zone||etat.pays).toUpperCase()}
+var feuilleSurvol=document.createElement('style');document.head.appendChild(feuilleSurvol);
+document.addEventListener('mouseover',function(e){
+if(!MULTI||etat.pays)return;
+var z=e.target.closest&&e.target.closest('.zone'),m=z&&/p-(\d+)/.exec(z.getAttribute('class')),t=m?'html[data-vue="accueil"] .zone.p-'+m[1]+'{filter:brightness(1.3)}':'';
+if(feuilleSurvol.textContent!==t)feuilleSurvol.textContent=t;
+});
 function ouvrirPays(nom){
 var k=nom?rangPays(nom):-1;if(nom&&k<0)nom=null;
-etat.pays=nom;fermerFiche();volets('');
+etat.pays=nom;etat.zone=null;feuilleSurvol.textContent='';fermerFiche();volets('');
+[].forEach.call(document.querySelectorAll('.zone.choisie'),function(x){x.classList.remove('choisie')});
+[].forEach.call(document.querySelectorAll('#secours .zone title'),function(t){if(!t._texte)t._texte=t.textContent;t.textContent=nom?t._texte:t._texte.split(' · ')[1].split(' — ')[0]});
 racine.setAttribute('data-vue',nom?'pays':'accueil');
 racine.setAttribute('data-region',nom?'non':'oui');
 racine.setAttribute('data-civ',nom===ICI?'oui':'non');
 feuillePays.textContent=nom?'html[data-vue="pays"] .zone:not(.p-'+k+'),html[data-vue="pays"] .frontiere:not(.p-'+k+'){display:none!important}html[data-vue="pays"] .zone.p-'+k+',html[data-vue="pays"] .frontiere.p-'+k+'{display:inline!important}html[data-vue="pays"] .frontiere.p-'+k+'{stroke:var(--orange)!important;stroke-width:1.8px!important}':'';
-id('titre-faits').textContent=nom?'DERNIERS FAITS · '+nom.toUpperCase():'EN DIRECT · DERNIERS FAITS';
+titreFaits();
 var b=id('region'),t="Revenir à la carte de l'Afrique de l'Ouest";b.title=t;b.setAttribute('aria-label',t);b.setAttribute('aria-pressed','false');
 if(nom){METEO=nom===ICI?METEO_ICI:(CAPITALES[nom]||METEO_ICI);mv=0;releves=null;montrerMeteo();chargerMeteo()}
 try{history.replaceState(null,'',nom?'#'+adresse(nom):location.pathname+location.search)}catch(e){}
