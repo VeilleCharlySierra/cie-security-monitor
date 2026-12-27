@@ -386,7 +386,8 @@ html[data-vue="accueil"] .drapeaux{display:flex}
 .drapeau svg{width:42px;height:28px;border-radius:3px;box-shadow:0 0 0 1px rgba(255,255,255,.28);display:block}
 .drapeau:hover,.drapeau:focus-visible{border-color:var(--orange);background:var(--verre)}
 html[data-vue="accueil"][data-ecran="large"] .choix-cats{display:none!important}
-html[data-vue="accueil"][data-ecran="large"] .invite{top:calc(62px + var(--bande))!important;bottom:auto;left:12px!important;transform:none;white-space:nowrap;font-size:12px;padding:7px 16px}
+html[data-vue="accueil"][data-ecran="large"] .invite{top:calc(62px + var(--bande))!important;bottom:auto;left:calc((100% - var(--paire,372px))/2)!important;transform:translateX(-50%);white-space:nowrap;font-size:12px;padding:7px 16px}
+html[data-vue="accueil"][data-ecran="large"] .echelle{left:auto!important;right:calc(var(--paire,372px) + 14px);bottom:auto;top:calc(var(--sous-cats,140px) + 2px)}
 html[data-vue="accueil"][data-ecran="large"] .drapeaux{right:auto;display:grid;grid-template-columns:repeat(7,37px);gap:3px 0;justify-content:start}
 html[data-vue="accueil"][data-ecran="large"] .drapeau{width:37px;font-size:7px;padding:3px 0 2px;gap:2px}
 html[data-vue="accueil"][data-ecran="large"] .drapeau svg{width:28px;height:19px}

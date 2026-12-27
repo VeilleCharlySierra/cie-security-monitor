@@ -315,8 +315,8 @@ carte.fitBounds(bb?[[bb[0],bb[1]],[bb[2],bb[3]]]:REGION,{paddingTopLeft:[8,HAUT+
 carte.setMinZoom(carte.getZoom()-.3);return;
 }
 if(MULTI&&!etat.pays){
-var bas=sousInvite();
-carte.fitBounds(REGION,{paddingTopLeft:[Math.round(12*Z),Math.round(bas+10*Z)],paddingBottomRight:[Math.round((PAIRE+10)*Z),Math.round(14+34*Z)],animate:false});
+var pl=placeAccueil(),bas=pl.haut;
+carte.fitBounds(REGION,{paddingTopLeft:[Math.round(pl.gauche),Math.round(bas+10*Z)],paddingBottomRight:[Math.round((PAIRE+10)*Z),Math.round(18*Z)],animate:false});
 carte.setMinZoom(carte.getZoom()-.3);return;
 }
 var b=MULTI?BORNES[rangPays(etat.pays)]:null;
@@ -351,7 +351,7 @@ FAITS.forEach(function(f,i){var q=el('button','fixe');q.title=f[5];q.innerHTML=b
 cadrer=function(){
 var haut=(98+(ihm.getAttribute('data-urgence')==='oui'?30:0))*Z+10,l=innerWidth-(PAIRE+10)*Z-(MULTI?GP:60)*Z,h=innerHeight-haut-16-34*Z;
 var c=etat.region?[-25.7,25.2,41.9,21.1]:[-8.7,10.8,6.3,6.5],gauche=(MULTI?GP:60)*Z;
-if(MULTI&&!etat.pays){c=[-17.9,25.2,34.1,21.1];var bas=sousInvite();haut=bas+10*Z;gauche=12*Z;l=innerWidth-(PAIRE+10)*Z-24*Z;h=innerHeight-haut-16-34*Z}
+if(MULTI&&!etat.pays){c=[-17.9,25.2,34.1,21.1];var pl=placeAccueil(),bas=pl.haut;haut=bas+10*Z;gauche=pl.gauche;l=innerWidth-(PAIRE+10)*Z-12*Z-gauche;h=innerHeight-haut-18*Z}
 else if(MULTI){haut+=40*Z;h-=40*Z;var b=BORNES[rangPays(etat.pays)];c=[b[1]-.15,b[2]+.15,b[3]-b[1]+.3,b[2]-b[0]+.3]}
 dessin.setAttribute('viewBox',c[0]+' '+(-c[1])+' '+c[2]+' '+c[3]);
 if(etroit()){mesurer();gauche=8;haut=HAUT+(etat.pays?46:INVITE);l=innerWidth-16;h=CARTE-(etat.pays?92:INVITE+34)}
@@ -430,12 +430,15 @@ ouvrirPays(nom);if(fait!=null)choisir(fait,false);
 });
 }
 function allerAccueil(){if(PAGE_PAYS)location.href='../';else ouvrirPays(null)}
-function sousInvite(){
+function placeAccueil(){
 var bas=document.querySelector('.invite').getBoundingClientRect().bottom;racine.style.setProperty('--sous-cats',Math.round(bas/Z+8)+'px');
-var d=id('drapeaux').getBoundingClientRect();
-if(!d.width)return bas;
-var l=innerWidth-(PAIRE+10)*Z-24*Z,h=innerHeight-(bas+10*Z)-16-34*Z,large=Math.min(l,h/.645),pointe=12*Z+(l-large)/2+large*.331;
-return pointe<d.right+4?d.bottom-2*Z:bas;
+var d=id('drapeaux').getBoundingClientRect(),ici={haut:bas,gauche:12*Z};
+if(!d.width)return ici;
+var l=innerWidth-(PAIRE+10)*Z-24*Z,h=innerHeight-(bas+10*Z)-18*Z,large=Math.min(l,h/.645);
+if(12*Z+(l-large)/2+large*.331>=d.right+4)return ici;
+var g=d.right+4-large*.331,l2=Math.min(l-(g-12*Z),h/.645);g=d.right+4-l2*.331;l2=Math.min(l-(g-12*Z),h/.645);
+var l3=Math.min(l,(h-(d.bottom-2*Z-bas))/.645);
+return l2>=l3?{haut:bas,gauche:g}:{haut:d.bottom-2*Z,gauche:12*Z};
 }
 var SEUIL_NIVEAU=.3;   // part des zones à partir de laquelle un niveau devient celui du pays
 function ouvrirPays(nom){
