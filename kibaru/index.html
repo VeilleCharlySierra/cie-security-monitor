@@ -273,7 +273,7 @@ html:is([data-theme="clair"],[data-theme="light"]) .fiche-cat{color:#fff}
 .rond.appel{color:#FF6B6B}
 .rond.texte{font:800 9px Manrope,Inter,sans-serif;letter-spacing:.02em}
 .rond.mini{font-size:7.2px;letter-spacing:0}
-html[data-vue="accueil"] .urgence,html[data-vue="accueil"] .barre,html[data-vue="accueil"] .meteo,html[data-vue="accueil"] .niveau,html[data-vue="accueil"] .ronds{display:none!important}
+html[data-vue="accueil"] .barre,html[data-vue="accueil"] .meteo,html[data-vue="accueil"] .niveau,html[data-vue="accueil"] .ronds{display:none!important}
 html[data-vue="accueil"] .colonne{top:62px}
 .pub{flex:none;border-radius:14px;padding:6px 0 10px;text-align:center;pointer-events:auto}
 .pub small{display:block;font-size:9px;color:var(--gris);margin-bottom:5px}
@@ -297,6 +297,7 @@ html[data-vue="pays"]:not([data-civ="oui"]) .contour-civ,html[data-vue="pays"]:n
 html[data-vue="pays"] .retour{display:inline-flex}
 html[data-vue="pays"] #region,html[data-vue="accueil"] #region{display:none}
 html[data-vue] .marque{cursor:pointer}
+html[data-vue="accueil"] .ihm[data-urgence="oui"] .invite{top:90px}
 html[data-vue="accueil"] .invite{display:block;left:calc(50% - var(--paire,372px)/2)}
 .rond[aria-pressed="true"]{border-color:var(--orange);box-shadow:0 0 0 1px var(--orange),var(--ombre);color:var(--orange)}
 .rond[aria-expanded="true"]{border-color:var(--orange);box-shadow:0 0 0 1px var(--orange),var(--ombre)}
@@ -347,6 +348,7 @@ button.lien{border:none;background:none;font:inherit;font-weight:600;cursor:poin
 .marque h1 .mot span{font-weight:800;color:inherit}
 .marque .devise{font:700 14px/1 Manrope,Inter,sans-serif;color:#fff;white-space:nowrap;flex:none}
 .marque{flex:none}
+.outils .lien,.outils #deconnexion{display:none!important}
 </style>
 </head>
 <body data-etat="ouvert">
@@ -584,7 +586,8 @@ serrer();window.addEventListener('resize',function(){setTimeout(serrer,0)});if(d
 document.addEventListener('click',function(){fermerRubriques(null)});
 document.addEventListener('keydown',function(e){if(e.key==='Escape')volets('')});
 var d=id('defile');
-for(var k=0;k<2;k++)for(var j=0;j<3;j++)d.appendChild(el('span','',URGENCE));
+function remplirBande(t){d.textContent='';for(var k=0;k<2;k++)for(var j=0;j<3;j++)d.appendChild(el('span','',t))}
+remplirBande(URGENCE);
 function urgence(oui){ihm.setAttribute('data-urgence',oui?'oui':'non');if(carte)carte.invalidateSize();cadrer()}
 var INFOS={
 pharmacies:['Pharmacies de garde','Ce bouton affichera les pharmacies de garde.'],
@@ -720,7 +723,7 @@ cadrer=function(){
 var haut=(98+(ihm.getAttribute('data-urgence')==='oui'?30:0))*Z;
 carte.setMinZoom(0);
 if(MULTI&&!etat.pays){
-carte.fitBounds(REGION,{paddingTopLeft:[10,Math.round(84*Z)],paddingBottomRight:[Math.round((PAIRE+10)*Z),Math.round(14+34*Z)],animate:false});
+carte.fitBounds(REGION,{paddingTopLeft:[10,Math.round(haut-14*Z)],paddingBottomRight:[Math.round((PAIRE+10)*Z),Math.round(14+34*Z)],animate:false});
 carte.setMinZoom(carte.getZoom()-.3);return;
 }
 var b=MULTI?BORNES[rangPays(etat.pays)]:null;
@@ -755,7 +758,7 @@ FAITS.forEach(function(f,i){var q=el('button','fixe');q.title=f[5];q.innerHTML=b
 cadrer=function(){
 var haut=(98+(ihm.getAttribute('data-urgence')==='oui'?30:0))*Z+10,l=innerWidth-(PAIRE+10)*Z-60*Z,h=innerHeight-haut-16-34*Z;
 var c=etat.region?[-25.7,25.2,41.9,21.1]:[-8.7,10.8,6.3,6.5],gauche=60*Z;
-if(MULTI&&!etat.pays){c=[-25.7,25.2,41.9,21.1];gauche=10;haut=84*Z;l=innerWidth-(PAIRE+10)*Z-20;h=innerHeight-haut-16-34*Z}
+if(MULTI&&!etat.pays){c=[-25.7,25.2,41.9,21.1];gauche=10;haut=haut-24*Z;l=innerWidth-(PAIRE+10)*Z-20;h=innerHeight-haut-16-34*Z}
 else if(MULTI){var b=BORNES[rangPays(etat.pays)];c=[b[1]-.15,b[2]+.15,b[3]-b[1]+.3,b[2]-b[0]+.3]}
 dessin.setAttribute('viewBox',c[0]+' '+(-c[1])+' '+c[2]+' '+c[3]);
 var k=Math.min(l/c[2],h/c[3]),x0=gauche+(l-c[2]*k)/2,y0=haut+(h-c[3]*k)/2;
@@ -767,7 +770,8 @@ window.addEventListener('resize',function(){echelle();cadrer()});
 }
 afficher();
 var METEO_ICI=METEO,CAPITALES={'Bénin':[['Cotonou',6.37,2.39],['Porto-Novo',6.5,2.63]],'Burkina Faso':[['Ouagadougou',12.37,-1.52],['Bobo-Dioulasso',11.18,-4.29]],'Cabo Verde':[['Praia',14.93,-23.51]],'Gambie':[['Banjul',13.45,-16.58]],'Ghana':[['Accra',5.6,-.19],['Kumasi',6.69,-1.62]],'Guinée':[['Conakry',9.64,-13.58]],'Guinée-Bissau':[['Bissau',11.86,-15.6]],'Liberia':[['Monrovia',6.3,-10.8]],'Mali':[['Bamako',12.64,-8]],'Niger':[['Niamey',13.51,2.11]],'Nigeria':[['Abuja',9.06,7.49],['Lagos',6.52,3.38]],'Sénégal':[['Dakar',14.72,-17.47]],'Sierra Leone':[['Freetown',8.47,-13.23]],'Togo':[['Lomé',6.13,1.22]]};
-var URGENCE_ICI=ihm.getAttribute('data-urgence')==='oui';
+var MAJEURS=(window.FAITS_MAJEURS||[]).filter(function(u){return u&&u.texte&&rangPays(u.pays)>=0});
+if(!MAJEURS.length&&ihm.getAttribute('data-urgence')==='oui')MAJEURS=[{pays:ICI,texte:URGENCE}];
 var feuillePays=document.createElement('style');document.head.appendChild(feuillePays);
 function adresse(nom){return nom.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z]+/g,'-')}
 function clicZone(k,zone,trace){
@@ -798,7 +802,9 @@ titreFaits();
 var b=id('region'),t="Revenir à la carte de l'Afrique de l'Ouest";b.title=t;b.setAttribute('aria-label',t);b.setAttribute('aria-pressed','false');
 if(nom){METEO=nom===ICI?METEO_ICI:(CAPITALES[nom]||METEO_ICI);mv=0;releves=null;montrerMeteo();chargerMeteo()}
 try{history.replaceState(null,'',nom?'#'+adresse(nom):location.pathname+location.search)}catch(e){}
-ihm.setAttribute('data-urgence',nom===ICI&&URGENCE_ICI?'oui':'non');
+var bande=MAJEURS.filter(function(u){return !nom||u.pays===nom}).map(function(u){return nom?u.texte:u.pays.toUpperCase()+' : '+u.texte}).join('   •   ');
+if(bande)remplirBande(bande);
+ihm.setAttribute('data-urgence',bande?'oui':'non');
 if(typeof serrer==='function')serrer();
 afficher();boite.scrollTop=0;if(typeof pos==='number')pos=0;if(carte)carte.invalidateSize();cadrer();
 }
@@ -846,7 +852,7 @@ function recaler(x){return String(x).length>10?new Date(Date.parse(x+'Z')+ecart)
 D.faits.forEach(function(f){f[2]=recaler(f[2]);f[9]=recaler(f[9])});
 D.faits.forEach(function(f){f[5]='Exemple – '+f[5]});
 D.rubriques.forEach(function(r){r[1].forEach(function(x){x[0]='Exemple – '+x[0]})});
-D.urgence.texte='EXEMPLE – '+D.urgence.texte;
+window.FAITS_MAJEURS=[{pays:"Côte d'Ivoire",texte:'EXEMPLE – '+D.urgence.texte}];
 window.PLUSIEURS_PAYS=true;
 demarrer(D);
 function id(x){return document.getElementById(x)}
