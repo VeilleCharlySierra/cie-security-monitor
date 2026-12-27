@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="fr" data-theme="sombre">
+<html lang="fr" data-theme="sombre" data-pret="non">
 <head>
 <meta charset="utf-8">
 <meta name="robots" content="noindex, nofollow">
@@ -325,9 +325,9 @@ html[data-vue] .ville{font-size:calc(9.5px * var(--z))}
 html[data-vue] .balise{transform:scale(var(--z))}
 html[data-vue] .leaflet-tooltip.bulle{font-size:calc(11px * var(--z));padding:calc(5px * var(--z)) calc(9px * var(--z))}
 html[data-vue] .leaflet-control-attribution{font-size:calc(9.5px * var(--z))!important}
-html[data-vue="accueil"][data-ecran="large"] .actions{left:12px}
-html[data-vue="accueil"][data-ecran="large"] .echelle{left:66px!important}
-html[data-vue="accueil"][data-ecran="large"] .leaflet-bottom.leaflet-left{left:0}
+html[data-ecran="large"] .actions{left:12px}
+html[data-ecran="large"] .echelle{left:66px!important}
+html[data-ecran="large"] .leaflet-bottom.leaflet-left{left:0}
 html[data-vue="accueil"][data-ecran="large"] .invite{left:calc(50% - var(--paire,372px)/2);top:var(--sous-cats,calc(102px + var(--bande)))!important}
 .choix-cats{position:absolute;z-index:3;left:12px;right:calc(var(--paire,372px) + 12px);top:calc(62px + var(--bande));display:none;flex-wrap:wrap;gap:6px}
 html[data-vue="accueil"] .choix-cats{display:flex}
@@ -339,7 +339,8 @@ html[data-vue="accueil"] .choix-cats{display:flex}
 html[data-ecran="etroit"] .choix-cats{left:0;right:0;top:calc(60px + var(--bande));height:40px;padding:6px 8px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
 html[data-ecran="etroit"] .choix-cats::-webkit-scrollbar{display:none}
 html[data-ecran="etroit"] .pastille{flex:none;font-size:12px}
-html[data-ecran="etroit"] .colonne .volet,html[data-ecran="etroit"] .choix-cats,html[data-ecran="etroit"] .actions,html[data-ecran="etroit"] .pub{display:none!important}
+html[data-ecran="etroit"] .colonne .volet,html[data-ecran="etroit"] .choix-cats,html[data-ecran="etroit"] .actions{display:none!important}
+html[data-vue="pays"] .pub{display:none!important}
 html[data-ecran="etroit"] #carte{touch-action:none}
 html[data-ecran="etroit"] #fiche-carte{display:none}
 .plein{position:fixed;inset:0;z-index:2000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:var(--fond);color:var(--gris);pointer-events:auto}
@@ -446,6 +447,7 @@ button.lien{border:none;background:none;font:inherit;font-weight:600;cursor:poin
 .marque h1 .mot span{font-weight:800;color:inherit}
 .marque .devise{font:700 14px/1 Manrope,Inter,sans-serif;color:#fff;white-space:nowrap;flex:none}
 .marque{flex:none}
+html[data-pret="non"] .ihm,html[data-pret="non"] .carte{visibility:hidden!important}html[data-pret="non"] body::before{content:"KIBARU";position:fixed;inset:0;display:flex;align-items:center;justify-content:center;font:800 30px/1 Manrope,Inter,Arial,sans-serif;letter-spacing:.08em;color:#fff;background:#0A0F0D}
 .outils .lien,.outils #deconnexion{display:none!important}
 html[data-ecran="etroit"] .marque{flex-direction:column;align-items:flex-start;gap:3px}html[data-ecran="etroit"] .marque h1{font-size:21px}html[data-ecran="etroit"] .marque .devise{font-size:9.5px;white-space:normal;line-height:1.15}
 </style>
@@ -624,6 +626,7 @@ return lat>4.3&&lat<10.75&&lon>-8.65&&lon<-2.45?ICI:proche;
 }
 var FAITS=D.faits,STABILITE=D.stabilite||{};
 var CATS=[['politique','Politique'],['societe','Société'],['securite','Sécurité'],['sinistres','Sinistres'],['sanitaire','Sanitaire'],['defense','Défense'],['numerique','Numérique'],['mobilite','Mobilité'],['cie','CIE']];
+if(typeof MULTI!=='undefined'&&MULTI)CATS=CATS.filter(function(c){return c[0]!=='cie'});   // site public : pas de catégorie CIE
 var NOMS={};CATS.forEach(function(c){NOMS[c[0]]=c[1].toUpperCase()});
 var RUBRIQUES=D.rubriques,VOLS=D.vols||{departs:[],arrivees:[]};
 var URGENCE=D.urgence.texte||'';
@@ -697,14 +700,14 @@ bloc.appendChild(p);bloc.appendChild(liste);barre.insertBefore(bloc,barre.firstC
 });
 var HAUT=60,CARTE=300;
 var GP=200;
-function colonnePub(){if(!MULTI)return;var large=innerWidth/Z>=1500;GP=large?340:200;racine.style.setProperty('--pub',(large?316:176)+'px')}
+function colonnePub(){GP=12}
 function etroit(){return racine.getAttribute('data-ecran')==='etroit'}
 function mesurer(){
 if(!etroit())return;
 var enPays=typeof etat==='object'&&etat&&etat.pays,e=enPays?barre:(ihm.getAttribute('data-urgence')==='oui'?document.querySelector('.urgence'):document.querySelector('.tete'));
 HAUT=Math.round(e.getBoundingClientRect().bottom)+(enPays?58:0);racine.style.setProperty('--haut',HAUT+'px');
-racine.setAttribute('data-pub','aucune');
-CARTE=Math.round(Math.max(200,innerHeight-HAUT-8));racine.style.setProperty('--carte',CARTE+'px');
+var grande=!enPays&&innerHeight-HAUT-288>=200,pubH=enPays?0:(grande?280:128);racine.setAttribute('data-pub',enPays?'aucune':(grande?'grande':'petite'));
+CARTE=Math.round(Math.max(200,innerHeight-HAUT-pubH-8));racine.style.setProperty('--carte',CARTE+'px');
 }
 function serrer(){
 var z=barre.querySelector('.zone-filtre'),L=innerWidth/Z,paire=Math.round(Math.min(420,Math.max(348,L*.33)));
@@ -916,7 +919,7 @@ carte.fitBounds(REGION,{paddingTopLeft:[Math.round(12*Z),Math.round(bas+46*Z)],p
 carte.setMinZoom(carte.getZoom()-.3);return;
 }
 var b=MULTI?BORNES[rangPays(etat.pays)]:null;
-carte.fitBounds(b?[[b[0],b[1]],[b[2],b[3]]]:(etat.region?REGION:pays),{paddingTopLeft:[Math.round((MULTI?GP:60)*Z),Math.round(haut)],paddingBottomRight:[Math.round((PAIRE+10)*Z),Math.round(14+34*Z)],animate:false});
+carte.fitBounds(b?[[b[0],b[1]],[b[2],b[3]]]:(etat.region?REGION:pays),{paddingTopLeft:[Math.round((MULTI?GP:60)*Z),Math.round(haut+(MULTI?40*Z:0))],paddingBottomRight:[Math.round((PAIRE+10)*Z),Math.round(14+34*Z)],animate:false});
 carte.setMinZoom(carte.getZoom()-.3);
 };
 cadrer();
@@ -948,7 +951,7 @@ cadrer=function(){
 var haut=(98+(ihm.getAttribute('data-urgence')==='oui'?30:0))*Z+10,l=innerWidth-(PAIRE+10)*Z-(MULTI?GP:60)*Z,h=innerHeight-haut-16-34*Z;
 var c=etat.region?[-25.7,25.2,41.9,21.1]:[-8.7,10.8,6.3,6.5],gauche=(MULTI?GP:60)*Z;
 if(MULTI&&!etat.pays){c=[-17.9,25.2,34.1,21.1];var bas=puces.getBoundingClientRect().bottom;racine.style.setProperty('--sous-cats',Math.round(bas/Z+8)+'px');haut=bas+46*Z;gauche=12*Z;l=innerWidth-(PAIRE+10)*Z-24*Z;h=innerHeight-haut-16-34*Z}
-else if(MULTI){var b=BORNES[rangPays(etat.pays)];c=[b[1]-.15,b[2]+.15,b[3]-b[1]+.3,b[2]-b[0]+.3]}
+else if(MULTI){haut+=40*Z;h-=40*Z;var b=BORNES[rangPays(etat.pays)];c=[b[1]-.15,b[2]+.15,b[3]-b[1]+.3,b[2]-b[0]+.3]}
 dessin.setAttribute('viewBox',c[0]+' '+(-c[1])+' '+c[2]+' '+c[3]);
 if(etroit()){mesurer();gauche=8;haut=HAUT+(etat.pays?46:40);l=innerWidth-16;h=CARTE-(etat.pays?46:40)-46}
 var k=Math.min(l/c[2],h/c[3]),x0=gauche+(l-c[2]*k)/2,y0=haut+(h-c[3]*k)/2;
@@ -1054,6 +1057,7 @@ var voulu=(location.hash||'').slice(1),depart=PAGE_PAYS,ouvert=/^f(\d+)$/.exec(v
 if(!depart)ZONES.forEach(function(p){if(voulu&&adresse(p[0])===voulu)depart=p[0]});
 ouvrirPays(depart);
 if(ouvert&&FAITS[+ouvert[1]]&&PAYS_FAIT[+ouvert[1]]===depart)choisir(+ouvert[1],false);
+racine.removeAttribute('data-pret');
 }
 id('region').addEventListener('click',function(e){
 if(MULTI){ouvrirPays(null);return}
@@ -1077,6 +1081,7 @@ D.faits.forEach(function(f){f[2]=recaler(f[2]);f[9]=recaler(f[9])});
 D.faits.forEach(function(f){f[5]='Exemple – '+f[5]});
 D.rubriques.forEach(function(r){r[1].forEach(function(x){x[0]='Exemple – '+x[0]})});
 window.FAITS_MAJEURS=[{pays:"Côte d'Ivoire",texte:'EXEMPLE – '+D.urgence.texte}];
+D.faits=D.faits.filter(function(f){return f[0]!=='cie'});
 window.PLUSIEURS_PAYS=true;window.PAGES_PAR_PAYS=true;
 demarrer(D);
 function id(x){return document.getElementById(x)}
