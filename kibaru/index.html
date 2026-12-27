@@ -316,6 +316,11 @@ html[data-ecran="etroit"] .retour{left:8px;top:calc(var(--haut,92px) + 6px);font
 html[data-ecran="etroit"] .invite{left:50%!important;top:calc(var(--haut,52px) + 6px)!important;font-size:11.5px;padding:6px 12px}
 html[data-ecran="etroit"] .echelle{left:8px!important;bottom:auto;top:calc(var(--haut,52px) + 44vh - 30px);font-size:9px;gap:7px;padding:5px 9px}
 html[data-ecran="etroit"] .fiche{left:8px;right:8px;width:auto;top:calc(var(--haut,92px) + 6px);max-height:calc(100% - var(--haut,92px) - 14px);z-index:6}
+html[data-vue] .nom-pays{font-size:calc(10.5px * var(--z))}
+html[data-vue] .ville{font-size:calc(9.5px * var(--z))}
+html[data-vue] .balise{transform:scale(var(--z))}
+html[data-vue] .leaflet-tooltip.bulle{font-size:calc(11px * var(--z));padding:calc(5px * var(--z)) calc(9px * var(--z))}
+html[data-vue] .leaflet-control-attribution{font-size:calc(9.5px * var(--z))!important}
 .retour{position:absolute;left:12px;top:max(122px,calc(102px + var(--bande)));display:none;align-items:center;gap:6px;padding:8px 15px 8px 10px;border-radius:999px;font-size:12px;font-weight:700;color:var(--encre);cursor:pointer;z-index:5}
 .retour:hover{border-color:var(--orange);color:var(--orange)}
 html[data-vue="pays"] .retour{display:inline-flex}
@@ -544,8 +549,8 @@ function court(iso){return iso.slice(8,10)+'/'+iso.slice(5,7)}
 function jour(iso){return iso.slice(8,10)+'/'+iso.slice(5,7)+'/'+iso.slice(0,4)}
 function longue(iso){return jour(iso)+' à '+iso.slice(11,16)}
 var Z=1,PAIRE=372;
-function echelle(){Z=Math.max(.5,Math.min(1.1,innerWidth/1120,innerHeight/580));
-var etroit=MULTI&&(innerWidth<760||(innerWidth<1000&&innerHeight>innerWidth));if(etroit)Z=1;if(MULTI)racine.setAttribute('data-ecran',etroit?'etroit':'large');racine.style.setProperty('--z',Z.toFixed(3))}
+function echelle(){Z=Math.max(MULTI?.25:.5,Math.min(1.1,innerWidth/1120,innerHeight/580));
+var etroit=false;if(MULTI)racine.setAttribute('data-ecran',etroit?'etroit':'large');racine.style.setProperty('--z',Z.toFixed(3))}
 echelle();
 var fiche=id('fiche'),ficheCarte=id('fiche-carte'),cible=null;
 function ouvrirFiche(o){
