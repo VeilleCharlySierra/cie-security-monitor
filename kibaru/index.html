@@ -338,6 +338,12 @@ html[data-vue="accueil"] .choix-cats{display:flex}
 html[data-ecran="etroit"] .choix-cats{left:0;right:0;top:calc(60px + var(--bande));height:40px;padding:6px 8px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
 html[data-ecran="etroit"] .choix-cats::-webkit-scrollbar{display:none}
 html[data-ecran="etroit"] .pastille{flex:none;font-size:12px}
+html[data-ecran="etroit"] .colonne .volet,html[data-ecran="etroit"] .pub,html[data-ecran="etroit"] .choix-cats{display:none!important}
+.plein{position:fixed;inset:0;z-index:2000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:var(--fond);color:var(--gris);pointer-events:auto}
+.plein[hidden]{display:none}
+.plein small{font-size:11px}
+.plein-case{width:min(336px,calc(100vw - 32px));height:min(480px,calc(100vh - 150px));display:flex;align-items:center;justify-content:center;border:1px dashed var(--bord);border-radius:8px;font-size:13px;text-align:center;padding:0 16px}
+.plein-fermer{position:absolute;right:14px;top:14px;width:44px;height:44px;border-radius:99px;border:1px solid var(--bord);background:var(--verre-fort);color:var(--encre);font-size:24px;line-height:1;cursor:pointer}
 .retour{position:absolute;left:12px;top:max(122px,calc(102px + var(--bande)));display:none;align-items:center;gap:6px;padding:8px 15px 8px 10px;border-radius:999px;font-size:12px;font-weight:700;color:var(--encre);cursor:pointer;z-index:5}
 .retour:hover{border-color:var(--orange);color:var(--orange)}
 html[data-vue="pays"] .retour{display:inline-flex}
@@ -487,6 +493,7 @@ html[data-ecran="etroit"] .marque{flex-direction:column;align-items:flex-start;g
 <small>Contenu à définir ensemble.</small>
 </section>
 <div class="echelle verre" aria-label="Stabilité des zones"><span><i style="background:var(--n-stable)"></i>Stable</span><span><i style="background:var(--n-vigilance)"></i>Vigilance</span><span><i style="background:var(--n-eleve)"></i>Élevé</span><span><i style="background:var(--n-critique)"></i>Critique</span><span>· niveaux d'exemple</span></div>
+<div class="plein" id="plein" role="dialog" aria-label="Publicité" hidden><button class="plein-fermer" id="plein-fermer" aria-label="Fermer la publicité">×</button><small>Publicité</small><div class="plein-case">Espace publicitaire Google en plein écran</div></div>
 <div class="choix-cats" id="choix-cats" role="group" aria-label="Catégories d'informations"></div>
 <div class="invite verre">Cliquez sur un pays pour voir son actualité</div>
 <button class="retour verre" id="retour" hidden><svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>Carte de l'Afrique de l'Ouest</button>
@@ -631,8 +638,8 @@ function etroit(){return racine.getAttribute('data-ecran')==='etroit'}
 function mesurer(){
 if(!etroit())return;
 var enPays=typeof etat==='object'&&etat&&etat.pays,e=enPays?barre:(ihm.getAttribute('data-urgence')==='oui'?document.querySelector('.urgence'):document.querySelector('.tete'));
-HAUT=Math.round(e.getBoundingClientRect().bottom)+(enPays?58:40);racine.style.setProperty('--haut',HAUT+'px');
-var pubH=innerHeight>=760?128:78;CARTE=Math.round(Math.max(200,Math.min(innerHeight*.46,innerHeight-HAUT-pubH-170)));racine.style.setProperty('--carte',CARTE+'px');
+HAUT=Math.round(e.getBoundingClientRect().bottom)+(enPays?58:0);racine.style.setProperty('--haut',HAUT+'px');
+CARTE=Math.round(Math.max(200,innerHeight-HAUT-8));racine.style.setProperty('--carte',CARTE+'px');
 }
 function serrer(){
 var z=barre.querySelector('.zone-filtre'),L=innerWidth/Z,paire=Math.round(Math.min(420,Math.max(348,L*.33)));
@@ -900,6 +907,8 @@ placerPub();mesurer();
 afficher();boite.scrollTop=0;if(typeof pos==='number')pos=0;if(carte)carte.invalidateSize();cadrer();
 }
 if(MULTI){
+id('plein-fermer').addEventListener('click',function(){id('plein').hidden=true});
+setTimeout(function(){if(etroit())id('plein').hidden=false},20000);
 id('pub').hidden=false;id('retour').hidden=false;ihm.appendChild(id('pub'));
 id('retour').addEventListener('click',function(){ouvrirPays(null)});
 document.querySelector('.marque').addEventListener('click',function(){ouvrirPays(null)});
