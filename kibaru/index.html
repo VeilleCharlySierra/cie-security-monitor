@@ -297,7 +297,7 @@ html[data-vue] .ihm>.pub .pub-case{width:calc(var(--pub,176px) - 16px);height:au
 html[data-vue] .actions{left:calc(var(--pub,176px) + 24px)}
 html[data-vue] .echelle{left:calc(var(--pub,176px) + 74px)!important}
 html[data-vue] .leaflet-bottom.leaflet-left{left:calc((var(--pub,176px) + 20px) * var(--z))}
-html[data-ecran="etroit"] .horloge,html[data-ecran="etroit"] .demo,html[data-ecran="etroit"] .leaflet-control-attribution{display:none!important}
+html[data-ecran="etroit"] .demo,html[data-ecran="etroit"] .leaflet-control-attribution{display:none!important}
 html[data-ecran="etroit"] .tete{padding:0 10px;gap:8px;height:60px}
 html[data-ecran="etroit"] .nom-pays{font-size:8px!important;letter-spacing:0!important}
 html[data-ecran="etroit"] .urgence{right:0;top:60px}
@@ -339,7 +339,7 @@ html[data-vue="accueil"] .choix-cats{display:flex}
 html[data-ecran="etroit"] .choix-cats{left:0;right:0;top:calc(60px + var(--bande));height:40px;padding:6px 8px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
 html[data-ecran="etroit"] .choix-cats::-webkit-scrollbar{display:none}
 html[data-ecran="etroit"] .pastille{flex:none;font-size:12px}
-html[data-ecran="etroit"] .colonne .volet,html[data-ecran="etroit"] .choix-cats,html[data-ecran="etroit"] .actions{display:none!important}
+html[data-ecran="etroit"] .colonne .volet,html[data-ecran="etroit"] .choix-cats,html[data-ecran="etroit"] .actions,html[data-ecran="etroit"] .pub{display:none!important}
 html[data-ecran="etroit"] #carte{touch-action:none}
 html[data-ecran="etroit"] #fiche-carte{display:none}
 .plein{position:fixed;inset:0;z-index:2000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:var(--fond);color:var(--gris);pointer-events:auto}
@@ -347,6 +347,49 @@ html[data-ecran="etroit"] #fiche-carte{display:none}
 .plein small{font-size:11px}
 .plein-case{width:min(336px,calc(100vw - 32px));height:min(480px,calc(100vh - 150px));display:flex;align-items:center;justify-content:center;border:1px dashed var(--bord);border-radius:8px;font-size:13px;text-align:center;padding:0 16px}
 .plein-fermer{position:absolute;right:14px;top:14px;width:44px;height:44px;border-radius:99px;border:1px solid var(--bord);background:var(--verre-fort);color:var(--encre);font-size:24px;line-height:1;cursor:pointer}
+.rapport-tete{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 13px;border:none;border-radius:8px;background:var(--orange);color:#1A1206;font:700 12px/1 Inter,sans-serif;cursor:pointer;pointer-events:auto;white-space:nowrap}
+.rapport-tete:hover{background:#FF9420}
+.rapport-tete span{display:inline!important}
+html[data-vue="pays"] .zone{cursor:default!important}
+.pastilles-volet{display:flex;flex-wrap:wrap;gap:5px;margin:2px 0 8px}
+.pastilles-volet .pastille{height:24px;padding:0 9px;font-size:10.5px}
+.pastilles-filtrees .pastille[aria-pressed="false"]{opacity:.5}
+.deroulant article.fait-jour{cursor:pointer}
+.deroulant article.fait-jour small{display:block;margin-bottom:2px;color:var(--c)}
+.fenetre{background:rgba(3,6,5,.78);padding:14px;overflow:auto}
+.carte-rapport{position:relative;width:min(520px,100%);max-height:100%;overflow:auto;border-radius:16px;padding:22px 22px 18px;background:var(--verre-fort);color:var(--encre);text-align:left}
+.carte-rapport h2{margin:0 44px 8px 0;font:800 20px/1.2 Manrope,Inter,sans-serif}
+.rapport-texte{margin:0 0 14px;font-size:12.5px;line-height:1.5;color:var(--gris)}
+.rapport-champs{display:flex;gap:10px;margin-bottom:14px}
+.rapport-champs label{flex:1;display:flex;flex-direction:column;gap:5px;font-size:11px;font-weight:700;color:var(--gris)}
+.rapport-champs select{height:36px;border-radius:8px;border:1px solid var(--bord);background:var(--fond);color:var(--encre);font:500 13px Inter,sans-serif;padding:0 8px}
+.rapport-offres{border:none;margin:0 0 14px;padding:0;display:flex;flex-direction:column;gap:7px}
+.rapport-offres legend{font-size:11px;font-weight:700;color:var(--gris);margin-bottom:7px;padding:0}
+.rapport-offres label{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--bord);border-radius:10px;cursor:pointer}
+.rapport-offres label:has(input:checked){border-color:var(--orange)}
+.rapport-offres span{flex:1;display:flex;flex-direction:column;gap:2px}
+.rapport-offres b{font-size:13.5px}
+.rapport-offres i{font-style:normal;font-size:11.5px;color:var(--gris)}
+.rapport-offres em{font-style:normal;font-size:11.5px;font-weight:700;color:var(--orange);white-space:nowrap}
+.rapport-payer{width:100%;height:42px;border:none;border-radius:10px;background:var(--orange);color:#1A1206;font:800 14px Inter,sans-serif}
+.rapport-payer:disabled{opacity:.45}
+.rapport-note{margin:8px 0 0;font-size:11.5px;color:var(--gris);text-align:center}
+.carte-rapport .plein-fermer{right:12px;top:12px;width:36px;height:36px;font-size:20px}
+html[data-ecran="etroit"] .outils{flex-direction:column;align-items:flex-end;gap:4px}
+html[data-ecran="etroit"] .horloge{display:flex!important;height:auto;padding:0;margin:0;background:none;font-size:9px;gap:4px}
+html[data-ecran="etroit"] .rapport-tete{height:26px;padding:0 10px;font-size:11.5px}
+html[data-ecran="etroit"] .marque{min-width:0;flex:1}
+.pub-case,.plein-case{container-type:size;padding:0!important;border-style:solid!important;overflow:hidden}
+.annonce{position:relative;width:100%;height:100%;display:flex;flex-direction:column;background:#fff;color:#1b1f23;text-align:left;font-family:Inter,Arial,sans-serif}
+.annonce .visuel{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#0b6e4f,#12a37a 55%,#f2b705)}
+.annonce .visuel svg{width:38%;max-width:110px;height:auto}
+.annonce .texte{flex:none;padding:10px 12px 12px;display:flex;flex-direction:column;gap:5px}
+.annonce b{font-size:15px;line-height:1.2}
+.annonce span{font-size:11.5px;line-height:1.35;color:#555}
+.annonce u{align-self:flex-start;margin-top:3px;padding:7px 12px;border-radius:6px;background:#1a73e8;color:#fff;font-size:12px;font-weight:700;text-decoration:none}
+.annonce em{position:absolute;left:0;top:0;padding:2px 6px;background:rgba(255,255,255,.92);color:#555;font-size:9px;font-style:normal;border-bottom-right-radius:5px}
+@container (max-height:140px){.annonce{flex-direction:row}.annonce .visuel{flex:none;width:30%}.annonce .texte{flex:1;justify-content:center;padding:6px 10px}.annonce span{display:none}.annonce b{font-size:13px}.annonce u{padding:5px 10px;font-size:11px}}
+@container (max-width:200px){.annonce b{font-size:13.5px}.annonce .texte{padding:9px 9px 11px}}
 .retour{position:absolute;left:12px;top:max(122px,calc(102px + var(--bande)));display:none;align-items:center;gap:6px;padding:8px 15px 8px 10px;border-radius:999px;font-size:12px;font-weight:700;color:var(--encre);cursor:pointer;z-index:5}
 .retour:hover{border-color:var(--orange);color:var(--orange)}
 html[data-vue="pays"] .retour{display:inline-flex}
@@ -404,7 +447,7 @@ button.lien{border:none;background:none;font:inherit;font-weight:600;cursor:poin
 .marque .devise{font:700 14px/1 Manrope,Inter,sans-serif;color:#fff;white-space:nowrap;flex:none}
 .marque{flex:none}
 .outils .lien,.outils #deconnexion{display:none!important}
-html[data-ecran="etroit"] .marque{flex-direction:column;align-items:flex-start;gap:3px}html[data-ecran="etroit"] .marque h1{font-size:21px}html[data-ecran="etroit"] .marque .devise{font-size:10.5px}
+html[data-ecran="etroit"] .marque{flex-direction:column;align-items:flex-start;gap:3px}html[data-ecran="etroit"] .marque h1{font-size:21px}html[data-ecran="etroit"] .marque .devise{font-size:9.5px;white-space:normal;line-height:1.15}
 </style>
 </head>
 <body data-etat="ouvert">
@@ -496,7 +539,25 @@ html[data-ecran="etroit"] .marque{flex-direction:column;align-items:flex-start;g
 <small>Contenu à définir ensemble.</small>
 </section>
 <div class="echelle verre" aria-label="Stabilité des zones"><span><i style="background:var(--n-stable)"></i>Stable</span><span><i style="background:var(--n-vigilance)"></i>Vigilance</span><span><i style="background:var(--n-eleve)"></i>Élevé</span><span><i style="background:var(--n-critique)"></i>Critique</span><span>· niveaux d'exemple</span></div>
-<div class="plein" id="plein" role="dialog" aria-label="Publicité" hidden><button class="plein-fermer" id="plein-fermer" aria-label="Fermer la publicité">×</button><small>Publicité</small><div class="plein-case">Espace publicitaire Google en plein écran</div></div>
+<div class="plein" id="plein" role="dialog" aria-label="Publicité" hidden><button class="plein-fermer" id="plein-fermer" aria-label="Fermer la publicité">×</button><small>Publicité · annonce plein écran de Google, fermée par la croix</small><div class="plein-case">Espace publicitaire Google en plein écran</div></div>
+<div class="plein fenetre" id="fenetre-rapport" role="dialog" aria-label="Générer un rapport" hidden>
+<div class="carte-rapport verre">
+<button class="plein-fermer" id="rapport-fermer" aria-label="Fermer">×</button>
+<h2>Générer un rapport</h2>
+<p class="rapport-texte">Un rapport reprend, pour le pays et la période choisis, tous les faits relevés, classés par catégorie, avec le lien de la publication d'origine.</p>
+<div class="rapport-champs">
+<label>Pays<select id="rapport-pays"></select></label>
+<label>Période<select id="rapport-periode"><option>24 heures</option><option>1 semaine</option><option selected>1 mois</option></select></label>
+</div>
+<fieldset class="rapport-offres"><legend>Choisissez une formule</legend>
+<label><input type="radio" name="formule" value="unite" checked><span><b>Rapport à l'unité</b><i>Un seul rapport, payé en une fois</i></span><em>Tarif à définir</em></label>
+<label><input type="radio" name="formule" value="mois"><span><b>Abonnement mensuel</b><i>Rapports à volonté pendant un mois</i></span><em>Tarif à définir</em></label>
+<label><input type="radio" name="formule" value="an"><span><b>Abonnement annuel</b><i>Rapports à volonté pendant un an</i></span><em>Tarif à définir</em></label>
+</fieldset>
+<button class="rapport-payer" id="rapport-payer" disabled>Payer et générer le rapport</button>
+<p class="rapport-note">Le paiement en ligne n'est pas encore disponible.</p>
+</div>
+</div>
 <div class="choix-cats" id="choix-cats" role="group" aria-label="Catégories d'informations"></div>
 <div class="invite verre">Cliquez sur un pays pour voir son actualité</div>
 <button class="retour verre" id="retour" hidden><svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>Carte de l'Afrique de l'Ouest</button>
@@ -608,7 +669,7 @@ if(garde!=='rubrique')fermerRubriques(null);
 }
 var barre=id('barre'),CHEVRON='<svg aria-hidden="true" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>';
 function fermerRubriques(sauf){barre.querySelectorAll('.puce').forEach(function(p){if(p!==sauf)p.setAttribute('aria-expanded','false')})}
-RUBRIQUES.slice().reverse().forEach(function(r){
+(MULTI?RUBRIQUES.filter(function(r){return r[0]==='Événements futurs'}).map(function(r){return ['Événements à venir',r[1]]}):RUBRIQUES).slice().reverse().forEach(function(r){
 var bloc=el('div','rubrique'),p=el('button','puce'),liste=el('div','deroulant verre'),n=r[1].length;
 p.setAttribute('aria-expanded','false');
 p.appendChild(document.createTextNode(r[0]+' '));
@@ -642,7 +703,8 @@ function mesurer(){
 if(!etroit())return;
 var enPays=typeof etat==='object'&&etat&&etat.pays,e=enPays?barre:(ihm.getAttribute('data-urgence')==='oui'?document.querySelector('.urgence'):document.querySelector('.tete'));
 HAUT=Math.round(e.getBoundingClientRect().bottom)+(enPays?58:0);racine.style.setProperty('--haut',HAUT+'px');
-var grande=innerHeight-HAUT-288>=200,pubH=grande?280:128;racine.setAttribute('data-pub',grande?'grande':'petite');CARTE=Math.round(Math.max(200,innerHeight-HAUT-pubH-8));racine.style.setProperty('--carte',CARTE+'px');
+racine.setAttribute('data-pub','aucune');
+CARTE=Math.round(Math.max(200,innerHeight-HAUT-8));racine.style.setProperty('--carte',CARTE+'px');
 }
 function serrer(){
 var z=barre.querySelector('.zone-filtre'),L=innerWidth/Z,paire=Math.round(Math.min(420,Math.max(348,L*.33)));
@@ -710,12 +772,12 @@ id('aucun').addEventListener('click',function(){cocher(false)});
 var puces=id('choix-cats');
 function toutes(){return CATS.every(function(c){return etat.cats[c[0]]})}
 function majPuces(){
-var t=toutes();puces.classList.toggle('pastilles-filtrees',!t);
-[].forEach.call(puces.children,function(b){var c=b.getAttribute('data-cat');b.setAttribute('aria-pressed',(c?!t&&etat.cats[c]:t)?'true':'false')});
+var t=toutes();racine.classList.toggle('pastilles-filtrees',!t);
+[].forEach.call(document.querySelectorAll('.pastille'),function(b){var c=b.getAttribute('data-cat');b.setAttribute('aria-pressed',(c?!t&&etat.cats[c]:t)?'true':'false')});
 [].forEach.call(id('cats').querySelectorAll('input'),function(x){x.checked=!!etat.cats[x.value]});
 }
-if(MULTI){
-var pt=el('button','pastille','Toutes');pt.addEventListener('click',function(){CATS.forEach(function(x){etat.cats[x[0]]=true});afficher()});puces.appendChild(pt);
+function pastilles(ou){
+var pt=el('button','pastille','Toutes');pt.addEventListener('click',function(){CATS.forEach(function(x){etat.cats[x[0]]=true});afficher()});ou.appendChild(pt);
 CATS.forEach(function(c){
 var b=el('button','pastille');b.setAttribute('data-cat',c[0]);b.appendChild(el('i'));b.appendChild(document.createTextNode(c[1]));
 b.addEventListener('click',function(){
@@ -723,15 +785,43 @@ if(toutes())CATS.forEach(function(x){etat.cats[x[0]]=x[0]===c[0]});
 else{etat.cats[c[0]]=!etat.cats[c[0]];if(!CATS.some(function(x){return etat.cats[x[0]]}))CATS.forEach(function(x){etat.cats[x[0]]=true})}
 afficher();
 });
-puces.appendChild(b);
+ou.appendChild(b);
 });
+}
+var fj=null;
+if(MULTI){
+pastilles(puces);
+var fb=el('div','rubrique'),fp=el('button','puce'),fl=el('div','deroulant verre'),ft=el('div','deroulant-tete'),fx=el('button','fermer','×'),fc=el('div','pastilles-volet'),fcorps=el('div','deroulant-corps'),fn=el('b','zero','0');
+fp.setAttribute('aria-expanded','false');fp.appendChild(document.createTextNode('Faits du jour '));fp.appendChild(fn);fp.insertAdjacentHTML('beforeend',CHEVRON);
+ft.appendChild(el('h3','','Faits du jour'));fx.setAttribute('aria-label','Fermer');ft.appendChild(fx);
+pastilles(fc);fl.appendChild(ft);fl.appendChild(fc);fl.appendChild(fcorps);
+fx.addEventListener('click',function(){fp.setAttribute('aria-expanded','false')});
+fp.addEventListener('click',function(e){e.stopPropagation();var ouvert=fp.getAttribute('aria-expanded')==='true';volets('rubrique');fermerRubriques(fp);fp.setAttribute('aria-expanded',ouvert?'false':'true')});
+fl.addEventListener('click',function(e){e.stopPropagation()});
+fb.appendChild(fp);fb.appendChild(fl);
+var apres=barre.querySelector('.rubrique');barre.insertBefore(fb,apres?apres.nextSibling:barre.firstChild);
+fj={bouton:fp,corps:fcorps,compte:fn};
+}
+function majFaitsJour(){
+if(!fj)return;
+var auj=new Date().toISOString().slice(0,10),n=0;fj.corps.textContent='';
+FAITS.map(function(f,i){return i}).filter(function(i){var f=FAITS[i];return f[2].slice(0,10)===auj&&(!etat.pays||PAYS_FAIT[i]===etat.pays)&&etat.cats[f[0]]})
+.sort(function(a,b){return FAITS[a][2]<FAITS[b][2]?1:-1})
+.forEach(function(i){
+var f=FAITS[i],a=el('article','fait-jour',null);a.setAttribute('data-cat',f[0]);a.setAttribute('tabindex','0');
+a.appendChild(el('small','',NOMS[f[0]]+' · '+f[1]+' · '+f[2].slice(11,16)));a.appendChild(el('strong','',f[5]));
+a.addEventListener('click',function(){fj.bouton.setAttribute('aria-expanded','false');choisir(i,false)});
+fj.corps.appendChild(a);n++;
+});
+if(!n)fj.corps.appendChild(el('p','',"Aucun fait aujourd'hui pour ce choix."));
+fj.compte.textContent=n;fj.compte.className=n?'':'zero';
 }
 FAITS.forEach(function(f,i){
 var b=el('button','fait');
 b.setAttribute('data-cat',f[0]);b.title=f[5];
 var t=el('span','fait-tete');var g=el('span');g.appendChild(el('span','fait-cat',NOMS[f[0]]));g.appendChild(el('span','fait-pays',PAYS_FAIT[i]||''));t.appendChild(g);t.appendChild(el('i','',court(f[2])));
 b.appendChild(t);b.appendChild(el('span','titre',f[5]));
-b.addEventListener('click',function(){var accueil=MULTI&&!etat.pays&&PAYS_FAIT[i];if(accueil)ouvrirPays(PAYS_FAIT[i]);choisir(i,!accueil)});
+b.addEventListener('click',function(){var accueil=MULTI&&!etat.pays&&PAYS_FAIT[i];if(accueil)allerPays(PAYS_FAIT[i],i);else choisir(i,true)});
 boite.insertBefore(b,vide);fiches.push(b);
 });
 function choisir(i,deplacer){
@@ -743,7 +833,7 @@ fiches[i].classList.add('actif');
 if(carte&&deplacer&&!etroit())carte.flyTo([f[3],f[4]],Math.max(carte.getZoom(),8.5),{duration:.6});
 }
 function afficher(){
-if(MULTI)majPuces();
+if(MULTI){majPuces();majFaitsJour()}
 var depuis=REFERENCE-JOURS[etat.periode]*864e5,ordre=[],n=0;
 FAITS.forEach(function(f,i){
 var ok=(MULTI?((!etat.pays||PAYS_FAIT[i]===etat.pays)&&(!etat.zone||ZONE_FAIT[i]===etat.zone)):(etat.region||PAYS_FAIT[i]===ICI))&&etat.cats[f[0]]&&Date.parse(f[2]+'Z')>=depuis&&(!etat.q||(f[5]+' '+f[1]+' '+f[6]).toLowerCase().indexOf(etat.q)>-1);
@@ -876,7 +966,8 @@ var feuillePays=document.createElement('style');document.head.appendChild(feuill
 if(RETIRE)ZONES.forEach(function(p,k){if(p[0]===RETIRE){var x=document.createElement('style');x.textContent='.zone.p-'+k+',.frontiere.p-'+k+'{display:none!important}';document.head.appendChild(x)}});
 function adresse(nom){return nom.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z]+/g,'-')}
 function clicZone(k,zone,trace){
-if(!etat.pays){ouvrirPays(ZONES[k][0]);return}
+if(!etat.pays)allerPays(ZONES[k][0]);
+return;   // dans un pays, les départements ne se cliquent pas
 var deja=etat.zone===zone;
 [].forEach.call(document.querySelectorAll('.zone.choisie'),function(x){x.classList.remove('choisie')});
 etat.zone=deja?null:zone;
@@ -891,6 +982,23 @@ var z=e.target.closest&&e.target.closest('.zone'),m=z&&/p-(\d+)/.exec(z.getAttri
 if(feuilleSurvol.textContent!==t)feuilleSurvol.textContent=t;
 });
 function placerPub(){var p=id('pub'),ou=(!etat.pays&&!etroit())?document.querySelector('.colonne'):ihm;if(p.parentNode!==ou)ou.appendChild(p)}
+var PAR_PAGE=MULTI&&window.PAGES_PAR_PAYS===true&&/^https?:$/.test(location.protocol);
+var dernier=decodeURIComponent(location.pathname.replace(/index\.html$/,'').replace(/\/$/,'').split('/').pop()||''),PAGE_PAYS=null;
+if(PAR_PAGE)ZONES.forEach(function(p){if(p[0]!==RETIRE&&adresse(p[0])===dernier)PAGE_PAYS=p[0]});
+var suiteAnnonce=null;
+function annonce(suite){
+var vu=0;try{vu=+sessionStorage.getItem('vignette')||0}catch(e){}
+if(Date.now()-vu<6e5){suite();return}
+try{sessionStorage.setItem('vignette',Date.now())}catch(e){}
+suiteAnnonce=suite;id('plein').hidden=false;
+}
+function allerPays(nom,fait){
+annonce(function(){
+if(PAR_PAGE){location.href=(PAGE_PAYS?'../':'')+adresse(nom)+'/'+(fait==null?'':'#f'+fait);return}
+ouvrirPays(nom);if(fait!=null)choisir(fait,false);
+});
+}
+function allerAccueil(){if(PAGE_PAYS)location.href='../';else ouvrirPays(null)}
 function ouvrirPays(nom){
 var k=nom?rangPays(nom):-1;if(nom&&k<0)nom=null;
 etat.pays=nom;etat.zone=null;feuilleSurvol.textContent='';fermerFiche();volets('');
@@ -903,7 +1011,8 @@ feuillePays.textContent=nom?'html[data-vue="pays"] .zone:not(.p-'+k+'),html[data
 titreFaits();
 var b=id('region'),t="Revenir à la carte de l'Afrique de l'Ouest";b.title=t;b.setAttribute('aria-label',t);b.setAttribute('aria-pressed','false');
 if(nom){METEO=nom===ICI?METEO_ICI:(CAPITALES[nom]||METEO_ICI);mv=0;releves=null;montrerMeteo();chargerMeteo()}
-try{history.replaceState(null,'',nom?'#'+adresse(nom):location.pathname+location.search)}catch(e){}
+if(!PAGE_PAYS)try{history.replaceState(null,'',nom?'#'+adresse(nom):location.pathname+location.search)}catch(e){}
+if(nom){var rg=0,ordre=NIVEAUX.map(function(n){return n[0]});ZONES[k][1].forEach(function(z){rg=Math.max(rg,ordre.indexOf(niveauDe(nom,z[0])))});id('niveau').setAttribute('data-niveau',NIVEAUX[rg][0]);id('niveau-nom').textContent=NIVEAUX[rg][1]}
 var bande=MAJEURS.filter(function(u){return !nom||u.pays===nom}).map(function(u){return nom?u.texte:u.pays.toUpperCase()+' : '+u.texte}).join('   •   ');
 if(bande)remplirBande(bande);
 ihm.setAttribute('data-urgence',bande?'oui':'non');
@@ -912,11 +1021,20 @@ placerPub();mesurer();
 afficher();boite.scrollTop=0;if(typeof pos==='number')pos=0;if(carte)carte.invalidateSize();cadrer();
 }
 if(MULTI){
-id('plein-fermer').addEventListener('click',function(){id('plein').hidden=true});
-setTimeout(function(){if(etroit())id('plein').hidden=false},20000);
+[].forEach.call(document.querySelectorAll('.pub-case,.plein-case'),function(c){
+c.innerHTML='<div class="annonce"><em>Annonce · exemple</em><div class="visuel"><svg viewBox="0 0 64 64" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 46l14-14 10 9 22-24"/><path d="M42 17h12v12"/><circle cx="14" cy="18" r="6"/></svg></div><div class="texte"><b>Votre annonce ici</b><span>Exemple d\'annonce affichée par Google à cet emplacement. Annonceur inventé.</span><u>En savoir plus</u></div></div>';
+});
+var fen=id('fenetre-rapport'),choixPays=id('rapport-pays');
+[["Toute l'Afrique de l'Ouest",'']].concat(ZONES.filter(function(p){return p[0]!==RETIRE}).map(function(p){return [p[0],p[0]]}).sort(function(a,b){return a[0].localeCompare(b[0],'fr')})).forEach(function(o){var x=el('option','',o[0]);x.value=o[1];choixPays.appendChild(x)});
+document.querySelector('.rapport').addEventListener('click',function(e){e.stopPropagation();volets('');fermerRubriques(null);choixPays.value=etat.pays||'';id('rapport-periode').value=etat.periode;fen.hidden=false});
+id('rapport-fermer').addEventListener('click',function(){fen.hidden=true});
+fen.addEventListener('click',function(e){if(e.target===fen)fen.hidden=true});
+document.addEventListener('keydown',function(e){if(e.key==='Escape')fen.hidden=true});
+var rap=document.querySelector('.rapport');id('theme').style.display='none';rap.classList.add('rapport-tete');id('theme').parentNode.insertBefore(rap,id('theme'));
+id('plein-fermer').addEventListener('click',function(){id('plein').hidden=true;var f=suiteAnnonce;suiteAnnonce=null;if(f)f()});
 id('pub').hidden=false;id('retour').hidden=false;ihm.appendChild(id('pub'));
-id('retour').addEventListener('click',function(){ouvrirPays(null)});
-document.querySelector('.marque').addEventListener('click',function(){ouvrirPays(null)});
+id('retour').addEventListener('click',allerAccueil);
+document.querySelector('.marque').addEventListener('click',allerAccueil);
 var pause=false,pos=0,avant=0,attente=0;
 ['mouseenter','touchstart','focusin'].forEach(function(t){boite.addEventListener(t,function(){pause=true},{passive:true})});
 ['mouseleave','touchend','focusout'].forEach(function(t){boite.addEventListener(t,function(){pause=false;pos=boite.scrollTop},{passive:true})});
@@ -932,9 +1050,10 @@ if(pos<0&&attente<=0){pos=0;boite.scrollTop=0;attente=1500}
 }
 requestAnimationFrame(defiler);
 })(0);
-var voulu=(location.hash||'').slice(1),depart=null;
-ZONES.forEach(function(p){if(voulu&&adresse(p[0])===voulu)depart=p[0]});
+var voulu=(location.hash||'').slice(1),depart=PAGE_PAYS,ouvert=/^f(\d+)$/.exec(voulu);
+if(!depart)ZONES.forEach(function(p){if(voulu&&adresse(p[0])===voulu)depart=p[0]});
 ouvrirPays(depart);
+if(ouvert&&FAITS[+ouvert[1]]&&PAYS_FAIT[+ouvert[1]]===depart)choisir(+ouvert[1],false);
 }
 id('region').addEventListener('click',function(e){
 if(MULTI){ouvrirPays(null);return}
@@ -958,7 +1077,7 @@ D.faits.forEach(function(f){f[2]=recaler(f[2]);f[9]=recaler(f[9])});
 D.faits.forEach(function(f){f[5]='Exemple – '+f[5]});
 D.rubriques.forEach(function(r){r[1].forEach(function(x){x[0]='Exemple – '+x[0]})});
 window.FAITS_MAJEURS=[{pays:"Côte d'Ivoire",texte:'EXEMPLE – '+D.urgence.texte}];
-window.PLUSIEURS_PAYS=true;
+window.PLUSIEURS_PAYS=true;window.PAGES_PAR_PAYS=true;
 demarrer(D);
 function id(x){return document.getElementById(x)}
 id('espace-compte').textContent="Exemple de démonstration. Sur la plateforme en ligne, cet espace sert à régler le niveau de risque, à afficher la bande d'urgence et à publier un fait.";
