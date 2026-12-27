@@ -592,7 +592,8 @@ window.MATRICE={"regles":{"duree":{"critique":168,"eleve":120,"vigilance":72},"f
    Un fait : {pays, zone, lat, lon, t (instant du fait), ev (codes des lignes de la matrice auxquelles il correspond),
               frontiere (pays voisin, si le fait relève du barème frontière), commune (commune ou quartier, si le fait ne touche qu'une partie de la ville), titre}
    Échelle : la ville, pas la commune. Un fait limité à une commune compte un cran plus bas pour la ville tant que moins de deux communes sont touchées.
-   Les faits locaux ne pèsent sur le niveau du pays qu'à partir d'un nombre minimal de localités touchées ; les événements nationaux pèsent toujours.
+   Les faits locaux ne pèsent sur le niveau du pays qu'à partir d'un nombre minimal de localités touchées ;
+   les événements nationaux (dont les « absolus ») et une capitale au niveau Critique pèsent toujours.
    Un fait qui ne correspond à aucune ligne de la matrice (ev vide) ne modifie aucun niveau : il n'entre pas dans le calcul.
    Sortie : {zones:{'Pays|Zone':niveau}, pays:{Pays:{niveau,score,tendance,raison,detail}}}
    Aucune moyenne : le niveau monte dès le fait, puis ne redescend que par paliers. */
@@ -616,7 +617,7 @@ window.MATRICE={"regles":{"duree":{"critique":168,"eleve":120,"vigilance":72},"f
     function unPays(nom,t){
       var P=M.pays[nom],part=R.budget_territoire/P.zones,ent={},zonesVues={},nat=0,cause=null;
       function entite(cle,poids,plancher,zone,genre){return ent[cle]||(ent[cle]={poids:poids,plancher:plancher,ops:plancher>=2,zone:zone,genre:genre,rang:0,fait:null,jours:{},communes:{}})}
-      P.villes.forEach(function(v){entite('v:'+v.nom,v.poids,RG[P.planchers[v.zone]]||0,v.zone,'ville')});
+      P.villes.forEach(function(v){entite('v:'+v.nom,v.poids,RG[P.planchers[v.zone]]||0,v.zone,'ville').capitale=v.role!=='ville'});
       Object.keys(P.planchers).forEach(function(z){entite('z:'+z,part,RG[P.planchers[z]],z,'zone')});
       P.frontieres.forEach(function(f){entite('f:'+f[0],f[1],f[1]>2?1:0,'','frontiere')});
       faits.forEach(function(f){
@@ -637,7 +638,7 @@ window.MATRICE={"regles":{"duree":{"critique":168,"eleve":120,"vigilance":72},"f
         if(r>E.rang||(r===E.rang&&r&&E.fait&&f.t>E.fait.t)){E.rang=r;E.fait=f}
         if(age<=R.repetition.jours*24)E.jours[Math.floor(f.t/864e5)]=1;
       });
-      var fort=0,faible=0,planch=0,zones={},haut=null,touchees=0;
+      var fort=0,faible=0,planch=0,zones={},haut=null,touchees=0,capitales=0,hautCap=null;
       Object.keys(ent).forEach(function(c){
         var E=ent[c],cs=Object.keys(E.communes);
         if(cs.length){
@@ -647,6 +648,7 @@ window.MATRICE={"regles":{"duree":{"critique":168,"eleve":120,"vigilance":72},"f
         if(E.rang)touchees++;
         // dégradation de fond : des signaux répétés font monter d'un cran, même sans fait grave
         if(E.rang<2&&Object.keys(E.jours).length>=R.repetition.occurrences){E.rang=2;E.repete=true}
+        if(E.rang===3&&E.capitale){capitales+=E.poids*2;if(!hautCap||E.fait.t>hautCap.fait.t)hautCap=E}
         if(E.rang>=2){fort+=E.poids*(E.rang===3?2:1);if(!haut||E.rang>haut.rang||(E.rang===haut.rang&&E.fait.t>haut.fait.t))haut=E}
         // un plancher pèse pour sa part de territoire ; une ville en zone d'opérations ne pèse que lorsqu'un fait s'y produit
         else if(E.plancher>=2){if(E.genre==='zone')planch+=E.poids}
@@ -655,10 +657,11 @@ window.MATRICE={"regles":{"duree":{"critique":168,"eleve":120,"vigilance":72},"f
       });
       // des signaux faibles seuls restent en Vigilance ; les planchers seuls ne donnent jamais Critique
       // il faut un nombre minimal de localités touchées pour que les faits locaux pèsent sur le pays
-      var assez=touchees>=R.localites_min;if(!assez){fort=0;faible=0}
+      // exception : une capitale au niveau Critique pèse toujours, même seule
+      var assez=touchees>=R.localites_min;if(!assez){fort=capitales;faible=0}
       var base=Math.min(R.plafond_planchers,Math.min(planch,R.plafond_planchers)+Math.min(faible,R.plafond_faible)),score=base+fort+nat;
       var rang=score>=R.seuils[2]?3:score>=R.seuils[1]?2:score>=R.seuils[0]?1:0;
-      return {rang:rang,score:Math.round(score*10)/10,zones:zones,cause:cause,haut:assez?haut:null,detail:{localites:touchees,national:nat,faits:Math.round(fort*10)/10,signaux:Math.round(Math.min(faible,R.plafond_faible)*10)/10,planchers:Math.round(Math.min(planch,R.plafond_planchers)*10)/10}};
+      return {rang:rang,score:Math.round(score*10)/10,zones:zones,cause:cause,haut:assez?haut:hautCap,detail:{localites:touchees,national:nat,faits:Math.round(fort*10)/10,signaux:Math.round(Math.min(faible,R.plafond_faible)*10)/10,planchers:Math.round(Math.min(planch,R.plafond_planchers)*10)/10}};
     }
     function depuis(t,f){var h=(t-f.t)/H;return h<1?"il y a moins d'une heure":h<48?'il y a '+Math.floor(h)+' h':'il y a '+Math.floor(h/24)+' jours'}
     var sortie={zones:{},pays:{}};
