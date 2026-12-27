@@ -1002,6 +1002,7 @@ ouvrirPays(nom);if(fait!=null)choisir(fait,false);
 });
 }
 function allerAccueil(){if(PAGE_PAYS)location.href='../';else ouvrirPays(null)}
+var SEUIL_NIVEAU=.3;   // part des zones à partir de laquelle un niveau devient celui du pays
 function ouvrirPays(nom){
 var k=nom?rangPays(nom):-1;if(nom&&k<0)nom=null;
 etat.pays=nom;etat.zone=null;feuilleSurvol.textContent='';fermerFiche();volets('');
@@ -1015,7 +1016,12 @@ titreFaits();
 var b=id('region'),t="Revenir à la carte de l'Afrique de l'Ouest";b.title=t;b.setAttribute('aria-label',t);b.setAttribute('aria-pressed','false');
 if(nom){METEO=nom===ICI?METEO_ICI:(CAPITALES[nom]||METEO_ICI);mv=0;releves=null;montrerMeteo();chargerMeteo()}
 if(!PAGE_PAYS)try{history.replaceState(null,'',nom?'#'+adresse(nom):location.pathname+location.search)}catch(e){}
-if(nom){var rg=0,ordre=NIVEAUX.map(function(n){return n[0]});ZONES[k][1].forEach(function(z){rg=Math.max(rg,ordre.indexOf(niveauDe(nom,z[0])))});id('niveau').setAttribute('data-niveau',NIVEAUX[rg][0]);id('niveau-nom').textContent=NIVEAUX[rg][1]}
+if(nom){
+var ordre=NIVEAUX.map(function(n){return n[0]}),parts=[0,0,0,0],total=ZONES[k][1].length,rg=0;
+ZONES[k][1].forEach(function(z){parts[Math.max(0,ordre.indexOf(niveauDe(nom,z[0])))]++});
+for(var q=3,cumul=0;q>0;q--){cumul+=parts[q];if(cumul/total>=SEUIL_NIVEAU){rg=q;break}}
+id('niveau').setAttribute('data-niveau',NIVEAUX[rg][0]);id('niveau-nom').textContent=NIVEAUX[rg][1];
+}
 var bande=MAJEURS.filter(function(u){return !nom||u.pays===nom}).map(function(u){return nom?u.texte:u.pays.toUpperCase()+' : '+u.texte}).join('   •   ');
 if(bande)remplirBande(bande);
 ihm.setAttribute('data-urgence',bande?'oui':'non');
