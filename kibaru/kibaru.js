@@ -282,6 +282,15 @@ q.addEventListener('click',function(){b.hidden=true;choisir(i,false)});b.appendC
 b.hidden=false;
 }
 function fermerGrappe(){var b=id('grappe-liste');if(b)b.hidden=true}
+function ouvrirMonde(){
+var b=id('grappe-liste');
+if(!b){b=el('div','grappe-liste verre');b.id='grappe-liste';document.body.appendChild(b)}
+b.textContent='';
+var t=el('div','grappe-tete'),x=el('button','fermer','×');x.setAttribute('aria-label','Fermer');x.addEventListener('click',function(){b.hidden=true});
+t.appendChild(el('strong','','Actualités internationales'));t.appendChild(x);b.appendChild(t);
+b.appendChild(el('p','monde-attente','Cette rubrique arrive bientôt.'));
+b.hidden=false;
+}
 var H1=36e5,DUREE_LOCALE=H1,SILENCE=2*H1,RAPPEL=24*H1;
 function urgenceDe(i,t){
 var f=FAITS[i],u=f[15]||{},EV=window.MATRICE?window.MATRICE.evenements:{},pts=0,matrice=false;
@@ -513,6 +522,10 @@ ZONES.map(function(p){return p[0]}).filter(function(n){return DRAPEAUX[n]}).sort
 var b=el('button','drapeau');b.title=n;b.innerHTML='<svg viewBox="0 0 30 20" aria-hidden="true">'+DRAPEAUX[n]+'</svg>';b.appendChild(el('span','',n));
 b.addEventListener('click',function(){allerPays(n)});id('drapeaux').appendChild(b);
 });
+var monde=el('button','drapeau monde');monde.type='button';monde.id='case-monde';monde.title='Actualités internationales';
+monde.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M2.5 12h19M12 2.5c3 3 3 16 0 19M12 2.5c-3 3-3 16 0 19M4.6 6.8c4.5 1.9 10.300 1.900 14.800 0M4.600 17.200c4.500-1.900 10.300-1.900 14.800 0" fill="none" stroke="currentColor" stroke-width="1.300" stroke-linecap="round"/></svg>';
+monde.appendChild(el('span','','Actualités internationales'));
+monde.addEventListener('click',ouvrirMonde);id('drapeaux').appendChild(monde);
 }
 var PAR_PAGE=MULTI&&window.PAGES_PAR_PAYS===true&&/^https?:$/.test(location.protocol);
 var dernier=decodeURIComponent(location.pathname.replace(/index\.html$/,'').replace(/\/$/,'').split('/').pop()||''),PAGE_PAYS=null;
