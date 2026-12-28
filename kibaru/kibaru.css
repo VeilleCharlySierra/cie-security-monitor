@@ -67,6 +67,21 @@ html:not([data-vue]) .echelle-titre{display:none}
 .balise b{position:absolute;inset:2px;border-radius:99px;background:var(--c);box-shadow:0 0 0 2px var(--fond),0 0 12px var(--c)}
 .balise i{position:absolute;inset:-7px;border-radius:99px;border:1.5px solid var(--c);opacity:0;animation:onde 2.6s ease-out infinite}
 @keyframes onde{0%{transform:scale(.35);opacity:.9}100%{transform:scale(1.25);opacity:0}}
+.grappe{width:26px;height:26px;border-radius:99px;background:var(--orange);color:var(--sur-orange);display:grid;place-items:center;box-shadow:0 0 0 2px var(--fond),0 0 14px var(--orange);cursor:pointer}
+.grappe b{font:800 12px/1 Manrope,Inter,sans-serif}
+.balise i{pointer-events:none}
+html[data-vue] .grappe{transform:scale(var(--z))}
+html[data-vue="accueil"] .leaflet-marker-pane .grappe{display:none!important}
+.grappe-liste{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:5500;width:min(340px,calc(100vw - 24px));max-height:62vh;overflow:auto;padding:10px;border-radius:12px;display:flex;flex-direction:column;gap:6px}
+.grappe-liste[hidden]{display:none}
+.grappe-tete{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:2px 2px 6px;font:800 12px/1.2 Manrope,Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase}
+.grappe-fait{display:block;width:100%;text-align:left;padding:8px 9px;border:1px solid rgba(255,255,255,.12);border-radius:9px;background:rgba(255,255,255,.04);color:inherit;cursor:pointer}
+.grappe-fait:hover{border-color:var(--orange)}
+.grappe-fait .fait-tete{display:flex;justify-content:space-between;gap:8px;font-size:10px;margin-bottom:3px}
+.grappe-fait .titre{display:block;font-size:12px;line-height:1.35}
+.fiche-lien{display:inline-block;margin-top:10px;font-weight:700;font-size:12px;color:var(--orange);text-decoration:underline}
+.fiche-lien[hidden],.fiche-sans-lien[hidden]{display:none}
+.fiche-sans-lien{display:block;margin-top:10px;font-size:11px;font-style:italic;color:var(--gris)}
 .fixe{position:absolute;transform:translate(-50%,-50%);padding:0;border:none;background:transparent}
 .ihm{position:fixed;left:0;top:0;width:calc(100vw / var(--z));height:calc(100vh / var(--z));zoom:var(--z);pointer-events:none;z-index:1000}
 .ihm>*{pointer-events:auto}

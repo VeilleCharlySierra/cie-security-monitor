@@ -10,7 +10,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@600;700;800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <style>html{background:#0A0F0D}html[data-pret="non"] body{visibility:hidden}</style>
-<link rel="stylesheet" href="../kibaru.css?v=b14573c629">
+<link rel="stylesheet" href="../kibaru.css?v=cc6501732b">
 <script>setTimeout(function(){document.documentElement.removeAttribute("data-pret")},6000)</script>
 </head>
 <body data-etat="ouvert">
@@ -77,12 +77,13 @@
 <div class="fiche-tete"><div><span class="fiche-cat" id="fiche-cat"></span><span class="fiche-source"><span id="fiche-source"></span> <i id="fiche-mode"></i></span></div><button class="fermer" id="fiche-fermer" aria-label="Fermer la fiche">×</button></div>
 <h3 id="fiche-titre"></h3>
 <dl class="fiche-infos">
-<dt>Alerte émise :</dt><dd id="fiche-alerte"></dd>
-<dt>Date :</dt><dd id="fiche-date"></dd>
+<dt hidden>Alerte émise :</dt><dd id="fiche-alerte" hidden></dd>
+<dt>Date du fait :</dt><dd id="fiche-date"></dd>
 <dt>Remonté le :</dt><dd id="fiche-remonte"></dd>
-<dt>Lieu :</dt><dd id="fiche-lieu"></dd>
+<dt>Lieu exact :</dt><dd id="fiche-lieu"></dd>
 </dl>
 <p id="fiche-texte"></p>
+<a class="fiche-lien" id="fiche-lien" target="_blank" rel="noopener nofollow" hidden>Voir la publication d'origine</a><span class="fiche-sans-lien" id="fiche-sans-lien" hidden>Lien de la publication d'origine : absent de cet exemple</span>
 <button class="fiche-carte" id="fiche-carte">Voir sur la carte</button>
 </aside>
 <section class="vols verre" id="vols" aria-label="Vols au départ et à l'arrivée d'Abidjan" hidden>
@@ -168,6 +169,6 @@
 </div>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
-<script src="../kibaru.js?v=b14573c629"></script>
+<script src="../kibaru.js?v=cc6501732b"></script>
 </body>
 </html>
