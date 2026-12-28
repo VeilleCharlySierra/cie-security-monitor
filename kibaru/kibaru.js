@@ -548,7 +548,7 @@ ZONES.map(function(p){return p[0]}).filter(function(n){return DRAPEAUX[n]}).sort
 var b=el('button','drapeau');b.title=n;b.innerHTML='<svg viewBox="0 0 30 20" aria-hidden="true">'+DRAPEAUX[n]+'</svg>';b.appendChild(el('span','',n));
 b.addEventListener('click',function(){allerPays(n)});id('drapeaux').appendChild(b);
 });
-var monde=el('button','drapeau monde');monde.type='button';monde.id='case-monde';monde.title='Actualités internationales';
+var monde=el('button','drapeau inter');monde.type='button';monde.id='case-monde';monde.title='Actualités internationales';
 monde.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M2.5 12h19M12 2.5c3 3 3 16 0 19M12 2.5c-3 3-3 16 0 19M4.6 6.8c4.5 1.9 10.300 1.900 14.800 0M4.600 17.200c4.500-1.900 10.300-1.900 14.800 0" fill="none" stroke="currentColor" stroke-width="1.300" stroke-linecap="round"/></svg>';
 monde.appendChild(el('span','','Actualités internationales'));
 monde.addEventListener('click',ouvrirMonde);id('drapeaux').appendChild(monde);
