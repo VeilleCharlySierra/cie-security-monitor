@@ -282,6 +282,7 @@ q.addEventListener('click',function(){b.hidden=true;choisir(i,false)});b.appendC
 b.hidden=false;
 }
 function fermerGrappe(){var b=id('grappe-liste');if(b)b.hidden=true}
+var ANNONCE='<div class="annonce"><em>Annonce · exemple</em><div class="visuel"><svg viewBox="0 0 64 64" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 46l14-14 10 9 22-24"/><path d="M42 17h12v12"/><circle cx="14" cy="18" r="6"/></svg></div><div class="texte"><b>Votre annonce ici</b><span>Exemple d\'annonce affichée par Google à cet emplacement. Annonceur inventé.</span><u>En savoir plus</u></div></div>';
 var SRC_MONDE=window.SOURCES_MONDE||[],ACTUS=(window.ACTUS_MONDE||[]).slice().sort(function(a,b){return a[1]<b[1]?1:-1}),srcMonde='';
 function ouvrirMonde(){if(PAR_PAGE&&!PAGE_MONDE){location.href=(PAGE_PAYS?'../':'')+'international/';return}montrerMonde()}
 function fermerMonde(){if(PAGE_MONDE){location.href='../';return}var m=id('monde');if(m)m.hidden=true;try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}
@@ -293,7 +294,9 @@ var tete=el('div','monde-tete'),r=el('button','monde-retour','‹ Carte de l\'Af
 tete.appendChild(r);tete.appendChild(el('h1','','Actualités internationales'));m.appendChild(tete);
 m.appendChild(el('p','monde-note','Titres relevés sur les sites des médias. Un clic ouvre l\'article sur le site d\'origine.'));
 var puces=el('div','monde-sources');puces.id='monde-sources';m.appendChild(puces);
-var liste=el('div','monde-liste');liste.id='monde-liste';m.appendChild(liste);
+var corps=el('div','monde-corps'),liste=el('div','monde-liste');liste.id='monde-liste';corps.appendChild(liste);
+var pub=el('aside','monde-pub');pub.appendChild(el('small','','Publicité'));var pc=el('div','monde-pub-case');pc.innerHTML=ANNONCE;pub.appendChild(pc);corps.appendChild(pub);
+m.appendChild(corps);
 }
 m.style.top=Math.round(document.querySelector('.tete').getBoundingClientRect().bottom)+'px';
 m.hidden=false;fermerGrappe();remplirMonde();
@@ -652,7 +655,7 @@ afficher();boite.scrollTop=0;if(typeof pos==='number')pos=0;if(carte)carte.inval
 }
 if(MULTI){
 [].forEach.call(document.querySelectorAll('.pub-case,.plein-case'),function(c){
-c.innerHTML='<div class="annonce"><em>Annonce · exemple</em><div class="visuel"><svg viewBox="0 0 64 64" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 46l14-14 10 9 22-24"/><path d="M42 17h12v12"/><circle cx="14" cy="18" r="6"/></svg></div><div class="texte"><b>Votre annonce ici</b><span>Exemple d\'annonce affichée par Google à cet emplacement. Annonceur inventé.</span><u>En savoir plus</u></div></div>';
+c.innerHTML=ANNONCE;
 });
 var fen=id('fenetre-rapport'),choixPays=id('rapport-pays');
 [["Toute l'Afrique de l'Ouest",'']].concat(ZONES.filter(function(p){return p[0]!==RETIRE}).map(function(p){return [p[0],p[0]]}).sort(function(a,b){return a[0].localeCompare(b[0],'fr')})).forEach(function(o){var x=el('option','',o[0]);x.value=o[1];choixPays.appendChild(x)});
