@@ -284,8 +284,8 @@ b.hidden=false;
 function fermerGrappe(){var b=id('grappe-liste');if(b)b.hidden=true}
 var ANNONCE='<div class="annonce"><em>Annonce · exemple</em><div class="visuel"><svg viewBox="0 0 64 64" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 46l14-14 10 9 22-24"/><path d="M42 17h12v12"/><circle cx="14" cy="18" r="6"/></svg></div><div class="texte"><b>Votre annonce ici</b><span>Exemple d\'annonce affichée par Google à cet emplacement. Annonceur inventé.</span><u>En savoir plus</u></div></div>';
 var SRC_MONDE=window.SOURCES_MONDE||[],ACTUS=(window.ACTUS_MONDE||[]).slice().sort(function(a,b){return a[1]<b[1]?1:-1}),srcMonde='';
-function ouvrirMonde(){if(PAR_PAGE&&!PAGE_MONDE){location.href=(PAGE_PAYS?'../':'')+'international/';return}montrerMonde()}
-function fermerMonde(){if(PAGE_MONDE){location.href='../';return}var m=id('monde');if(m)m.hidden=true;try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}
+function ouvrirMonde(){if(PAR_PAGE&&!PAGE_MONDE){naviguer(BASE+'international/');return}montrerMonde()}
+function fermerMonde(){if(PAGE_MONDE){naviguer('../');return}var m=id('monde');if(m)m.hidden=true;try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}
 function montrerMonde(){
 var m=id('monde');
 if(!m){
@@ -558,34 +558,39 @@ var DRAPEAUX={
 "Togo":(function(){var t='';for(var i=0;i<5;i++)t+=bande(0,i*4,30,4,i%2?'#FFCE00':'#006A4E');return t+bande(0,0,12,12,'#D21034')+etoile(6,6,3.6,'#FFFFFF')})()
 };
 if(MULTI){
+var EN_PAGES=window.PAGES_PAR_PAYS===true&&/^https?:$/.test(location.protocol);
 ZONES.map(function(p){return p[0]}).filter(function(n){return DRAPEAUX[n]}).sort(function(a,b){return a.localeCompare(b,'fr')}).forEach(function(n){
-var b=el('button','drapeau');b.title=n;b.innerHTML='<svg viewBox="0 0 30 20" aria-hidden="true">'+DRAPEAUX[n]+'</svg>';b.appendChild(el('span','',n));
-b.addEventListener('click',function(){allerPays(n)});id('drapeaux').appendChild(b);
+var b=el(EN_PAGES?'a':'button','drapeau');b.title=n;b.setAttribute('data-pays',n);b.innerHTML='<svg viewBox="0 0 30 20" aria-hidden="true">'+DRAPEAUX[n]+'</svg>';b.appendChild(el('span','',n));
+b.addEventListener('click',function(e){if(VRAIE_PUB&&EN_PAGES)return;e.preventDefault();allerPays(n)});id('drapeaux').appendChild(b);
 });
-var monde=el('button','drapeau inter');monde.type='button';monde.id='case-monde';monde.title='Actualités internationales';
+var monde=el(EN_PAGES?'a':'button','drapeau inter');if(!EN_PAGES)monde.type='button';monde.id='case-monde';monde.title='Actualités internationales';
 monde.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M2.5 12h19M12 2.5c3 3 3 16 0 19M12 2.5c-3 3-3 16 0 19M4.6 6.8c4.5 1.9 10.300 1.900 14.800 0M4.600 17.200c4.500-1.900 10.300-1.900 14.800 0" fill="none" stroke="currentColor" stroke-width="1.300" stroke-linecap="round"/></svg>';
 monde.appendChild(el('span','','Actualités internationales'));
-monde.addEventListener('click',ouvrirMonde);id('drapeaux').appendChild(monde);
+monde.addEventListener('click',function(e){if(VRAIE_PUB&&EN_PAGES)return;e.preventDefault();ouvrirMonde()});id('drapeaux').appendChild(monde);
 }
 var PAR_PAGE=MULTI&&window.PAGES_PAR_PAYS===true&&/^https?:$/.test(location.protocol);
 var dernier=decodeURIComponent(location.pathname.replace(/index\.html$/,'').replace(/\/$/,'').split('/').pop()||''),PAGE_PAYS=null;
 if(PAR_PAGE)ZONES.forEach(function(p){if(p[0]!==RETIRE&&adresse(p[0])===dernier)PAGE_PAYS=p[0]});
 var PAGE_MONDE=PAR_PAGE&&dernier==='international';
+var BASE=(PAGE_PAYS||PAGE_MONDE)?'../':'';
+[].forEach.call(document.querySelectorAll('a.drapeau'),function(a){var n=a.getAttribute('data-pays');a.href=BASE+(n?adresse(n):'international')+'/'});
+var VRAIE_PUB=window.KIBARU_ADSENSE===true;
+function naviguer(u){var a=document.createElement('a');a.href=u;a.hidden=true;document.body.appendChild(a);a.click()}
 var suiteAnnonce=null;
 function annonce(suite){
 var vu=0;try{vu=+sessionStorage.getItem('vignette')||0}catch(e){}
-if(Date.now()-vu<6e5){suite();return}
+if(VRAIE_PUB||Date.now()-vu<6e5){suite();return}
 try{sessionStorage.setItem('vignette',Date.now())}catch(e){}
 suiteAnnonce=suite;id('plein').hidden=false;
 }
 function allerPays(nom,fait){
-if(PAR_PAGE){var av=document.createElement('link');av.rel='prefetch';av.href=(PAGE_PAYS?'../':'')+adresse(nom)+'/';document.head.appendChild(av)}
+if(PAR_PAGE){var av=document.createElement('link');av.rel='prefetch';av.href=BASE+adresse(nom)+'/';document.head.appendChild(av)}
 annonce(function(){
-if(PAR_PAGE){location.href=(PAGE_PAYS?'../':'')+adresse(nom)+'/'+(fait==null?'':'#f'+fait);return}
+if(PAR_PAGE){naviguer(BASE+adresse(nom)+'/'+(fait==null?'':'#f'+fait));return}
 ouvrirPays(nom);if(fait!=null)choisir(fait,false);
 });
 }
-function allerAccueil(){if(PAGE_PAYS)location.href='../';else ouvrirPays(null)}
+function allerAccueil(){if(PAGE_PAYS)naviguer('../');else ouvrirPays(null)}
 var SOUS_LEGENDE=false;
 function legendeSurPays(){
 var r=document.querySelector('.echelle').getBoundingClientRect();if(!r.width||!document.elementsFromPoint)return false;
