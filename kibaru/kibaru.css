@@ -69,6 +69,16 @@ html:not([data-vue]) .echelle-titre{display:none}
 @keyframes onde{0%{transform:scale(.35);opacity:.9}100%{transform:scale(1.25);opacity:0}}
 .grappe{width:26px;height:26px;border-radius:99px;background:var(--orange);color:var(--sur-orange);display:grid;place-items:center;box-shadow:0 0 0 2px var(--fond),0 0 14px var(--orange);cursor:pointer}
 .grappe b{font:800 12px/1 Manrope,Inter,sans-serif}
+.alerte{position:relative;width:16px;height:16px;cursor:pointer}
+.alerte b{position:absolute;inset:2px;border-radius:99px;background:#FF1F2D;box-shadow:0 0 0 2px #fff,0 0 14px #FF1F2D;animation:clignote 1s steps(2) infinite}
+.alerte i{position:absolute;inset:-8px;border-radius:99px;border:2px solid #FF1F2D;opacity:0;animation:onde 1.6s ease-out infinite;pointer-events:none}
+html[data-vue] .alerte{transform:scale(var(--z))}
+html[data-vue="accueil"] .leaflet-marker-pane .alerte{display:none!important}
+.fixe.dessus{z-index:9;margin:-15px 0 0 11px}
+@media (prefers-reduced-motion:reduce){.alerte b,.alerte i{animation:none}}
+.ihm[data-bande="bleu"] .urgence{background:#1F5FBF}
+.ihm[data-bande="bleu"] .urgence strong{display:none}
+.ihm[data-bande="bleu"] .urgence .defile{padding-left:14px}
 .balise i{pointer-events:none}
 html[data-vue] .grappe{transform:scale(var(--z))}
 html[data-vue="accueil"] .leaflet-marker-pane .grappe{display:none!important}

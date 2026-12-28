@@ -165,6 +165,7 @@ niveau.setAttribute('data-niveau',NIVEAUX[rang][0]);id('niveau-nom').textContent
 var boite=id('faits'),vide=id('vide'),fiches=[],points=[],fixes=[];
 var PAYS_FAIT=FAITS.map(function(f){return paysDe(f[3],f[4])});
 var CALCUL=null;
+function temps(x){return Date.parse(/Z$|[+-]\d\d:?\d\d$/.test(x)?x:x+'Z')}
 var GRAPPER=MULTI&&!!window.MATRICE;
 var VILLE_FAIT=FAITS.map(function(f,i){
 var P=GRAPPER&&window.MATRICE.pays[PAYS_FAIT[i]],m=null,d=1e18;if(!P)return null;
@@ -174,7 +175,7 @@ return m;
 function calculerNiveaux(){
 if(!window.MOTEUR_NIVEAUX||!window.MATRICE)return false;
 var avant=CALCUL?JSON.stringify([CALCUL.zones,CALCUL.pays]):'';
-CALCUL=window.MOTEUR_NIVEAUX(window.MATRICE,FAITS.map(function(f,i){return {pays:PAYS_FAIT[i],zone:zoneDe(f[3],f[4],PAYS_FAIT[i]),lat:f[3],lon:f[4],t:Date.parse(f[9]||f[2]),ev:f[10]||[],frontiere:f[11]||'',commune:f[12]||'',crapuleux:!!f[13],titre:f[5]}}),Date.now());
+CALCUL=window.MOTEUR_NIVEAUX(window.MATRICE,FAITS.map(function(f,i){return {pays:PAYS_FAIT[i],zone:zoneDe(f[3],f[4],PAYS_FAIT[i]),lat:f[3],lon:f[4],t:temps(f[9]||f[2]),ev:f[10]||[],frontiere:f[11]||'',commune:f[12]||'',crapuleux:!!f[13],titre:f[5]}}),Date.now());
 return avant!==JSON.stringify([CALCUL.zones,CALCUL.pays]);
 }
 calculerNiveaux();
@@ -244,17 +245,23 @@ b.appendChild(t);b.appendChild(el('span','titre',f[5]));
 b.addEventListener('click',function(){var accueil=MULTI&&!etat.pays&&PAYS_FAIT[i];if(accueil)allerPays(PAYS_FAIT[i],i);else choisir(i,true)});
 boite.insertBefore(b,vide);fiches.push(b);
 });
-var DERNIERS=[],grappes=[],poserG=null,retirerG=null;
+var DERNIERS=[],grappes=[],poserG=null,retirerG=null,ALERTE='<div class="alerte"><i></i><b></b></div>';
 function grapper(){
 if(!carte&&!poserG)return;
 grappes.forEach(function(m){if(carte)carte.removeLayer(m);else retirerG(m)});grappes=[];
 var g={};
 DERNIERS.forEach(function(i){var v=VILLE_FAIT[i];if(!v)return;var k=PAYS_FAIT[i]+'|'+v.nom;(g[k]||(g[k]={v:v,ids:[]})).ids.push(i)});
 Object.keys(g).forEach(function(k){
-var G=g[k],n=G.ids.length,titre=n>1?G.v.nom+' : '+n+' faits':FAITS[G.ids[0]][5];
-var html=n>1?'<div class="grappe"><b>'+n+'</b></div>':balise(FAITS[G.ids[0]][0]);
+var G=g[k],n=G.ids.length,titre=n>1?G.v.nom+' : '+n+' faits':FAITS[G.ids[0]][5],t=Date.now();
+var U={v:G.v,urgences:true,ids:G.ids.filter(function(i){return urgenceDe(i,t).urgent})},seul=n===1&&U.ids.length===1;
+var html=n>1?'<div class="grappe"><b>'+n+'</b></div>':seul?ALERTE:balise(FAITS[G.ids[0]][0]);
+if(U.ids.length&&!seul){
+var tu=U.ids.length>1?G.v.nom+' : '+U.ids.length+' urgences':'Urgence : '+FAITS[U.ids[0]][5];
+if(carte){var mu=L.marker([G.v.lat,G.v.lon],{title:tu,zIndexOffset:3000,icon:L.divIcon({className:'',html:ALERTE,iconSize:[16,16],iconAnchor:[-3,23]})});mu.on('click',function(){ouvrirGrappe(U)});mu.addTo(carte);grappes.push(mu)}
+else{var qu=el('button','fixe dessus');qu.title=tu;qu.innerHTML=ALERTE;qu.addEventListener('click',function(){ouvrirGrappe(U)});poserG(qu,G.v.lat,G.v.lon);grappes.push(qu)}
+}
 if(carte){
-var m=L.marker([G.v.lat,G.v.lon],{title:titre,zIndexOffset:n>1?1000:0,icon:L.divIcon({className:'',html:html,iconSize:n>1?[26,26]:[14,14],iconAnchor:n>1?[13,13]:[7,7]})});
+var m=L.marker([G.v.lat,G.v.lon],{title:titre,zIndexOffset:seul?3000:n>1?1000:0,icon:L.divIcon({className:'',html:html,iconSize:n>1?[26,26]:[14,14],iconAnchor:n>1?[13,13]:[7,7]})});
 m.on('click',function(){ouvrirGrappe(G)});m.addTo(carte);grappes.push(m);
 }else{
 var q=el('button','fixe');q.title=titre;q.innerHTML=html;if(n>1)q.style.zIndex=5;q.addEventListener('click',function(){ouvrirGrappe(G)});poserG(q,G.v.lat,G.v.lon);grappes.push(q);
@@ -267,7 +274,7 @@ var b=id('grappe-liste');
 if(!b){b=el('div','grappe-liste verre');b.id='grappe-liste';document.body.appendChild(b)}
 b.textContent='';
 var t=el('div','grappe-tete'),x=el('button','fermer','×');x.setAttribute('aria-label','Fermer');x.addEventListener('click',function(){b.hidden=true});
-t.appendChild(el('strong','',G.v.nom+' · '+G.ids.length+' faits'));t.appendChild(x);b.appendChild(t);
+t.appendChild(el('strong','',G.v.nom+' · '+G.ids.length+(G.urgences?' urgences':' faits')));t.appendChild(x);b.appendChild(t);
 G.ids.slice().sort(function(a,c){return FAITS[a][2]<FAITS[c][2]?1:-1}).forEach(function(i){
 var f=FAITS[i],q=el('button','grappe-fait');q.setAttribute('data-cat',f[0]);
 var h=el('span','fait-tete');h.appendChild(el('span','fait-cat',NOMS[f[0]]));h.appendChild(el('i','',court(f[2])));
@@ -277,6 +284,43 @@ q.addEventListener('click',function(){b.hidden=true;choisir(i,false)});b.appendC
 b.hidden=false;
 }
 function fermerGrappe(){var b=id('grappe-liste');if(b)b.hidden=true}
+var H1=36e5,DUREE_LOCALE=H1,SILENCE=2*H1,RAPPEL=24*H1;
+function urgenceDe(i,t){
+var f=FAITS[i],u=f[15]||{},EV=window.MATRICE?window.MATRICE.evenements:{},pts=0,matrice=false;
+(f[10]||[]).forEach(function(c){var e=EV[c];if(!e)return;if(e[1]>pts)pts=e[1];if(e[1]||e[2])matrice=true});
+var national=!!u.national||pts>0,grave=!!u.grave||pts>=6,debut=temps(f[2]),vu=u.vu?Math.max(debut,temps(u.vu)):debut,fin=u.fin?temps(u.fin):vu+SILENCE;
+var important=national||grave,encours=t>=debut&&t<fin;
+var securitaire=f[0]==='securite'||f[0]==='defense'||matrice;
+return {
+majeur:national&&grave&&encours,                                   // seul à défiler, sur l'accueil comme dans son pays
+urgent:(important&&encours)||(securitaire&&!u.fin&&t>=debut&&t-debut<DUREE_LOCALE),   // bande du pays et point rouge
+bleu:national&&!(grave&&encours)&&t>=debut&&t<fin+RAPPEL              // impact national sans gravité, ou terminé depuis peu
+};
+}
+function bandePour(nom,t){
+var maj=[],urg=[],bleu=[];
+FAITS.forEach(function(f,i){
+var p=PAYS_FAIT[i];if(rangPays(p)<0||(nom&&p!==nom))return;
+var u=urgenceDe(i,t),texte=(nom?'':p.toUpperCase()+' : ')+f[5];
+if(u.majeur)maj.push(texte);if(u.urgent)urg.push(texte);if(u.bleu)bleu.push(texte);
+});
+var liste=maj.length?maj:(nom&&urg.length?urg:null);
+if(liste)return {couleur:'rouge',texte:liste.join('   •   ')};
+return {couleur:'bleu',texte:bleu.join('   •   ')};
+}
+var bandeVue='';
+function majBande(depuisVue){
+var b=bandePour(etat.pays,Date.now()),cle=b.couleur+'|'+b.texte;
+if(cle===bandeVue&&!depuisVue)return;
+var avant=ihm.getAttribute('data-urgence')==='oui',oui=!!b.texte;bandeVue=cle;
+if(oui)remplirBande(b.texte);
+ihm.setAttribute('data-bande',b.couleur);ihm.setAttribute('data-urgence',oui?'oui':'non');
+if(!depuisVue){
+if(avant!==oui){if(typeof serrer==='function')serrer();placerPub();mesurer();if(carte)carte.invalidateSize();cadrer()}
+grapper();
+}
+}
+if(GRAPPER){setInterval(function(){majBande(false)},3e4);window.KIBARU_BANDE=bandePour}
 function resume(t){var m=String(t||'').trim().split(/\s+/);return m.length>120?m.slice(0,120).join(' ')+'…':m.join(' ')}
 function choisir(i,deplacer){
 var f=FAITS[i];
@@ -559,9 +603,12 @@ var b=id('region'),t="Revenir à la carte de l'Afrique de l'Ouest";b.title=t;b.s
 if(nom){METEO=nom===ICI?METEO_ICI:(CAPITALES[nom]||METEO_ICI);mv=0;releves=null;montrerMeteo();chargerMeteo()}
 if(!PAGE_PAYS)try{history.replaceState(null,'',nom?'#'+adresse(nom):location.pathname+location.search)}catch(e){}
 if(nom)afficherNiveau(nom,k);
+if(GRAPPER)majBande(true);
+else{
 var bande=MAJEURS.filter(function(u){return !nom||u.pays===nom}).map(function(u){return nom?u.texte:u.pays.toUpperCase()+' : '+u.texte}).join('   •   ');
 if(bande)remplirBande(bande);
 ihm.setAttribute('data-urgence',bande?'oui':'non');
+}
 if(typeof serrer==='function')serrer();
 placerPub();mesurer();
 afficher();boite.scrollTop=0;if(typeof pos==='number')pos=0;if(carte)carte.invalidateSize();cadrer();
@@ -760,6 +807,9 @@ window.MATRICE={"regles":{"duree":{"critique":168,"eleve":120,"vigilance":72},"f
 
 var GRAVITES=[["préavis de grève", ["R-V3"]], ["manifestation annoncée à Conakry", ["R-V3"]], ["meeting politique d'envergure nationale", ["R-V3"]], ["affrontements entre groupes de jeunes", ["R-E3"], "", "Abobo"], ["coupeurs de route signalés", ["G-V2"]]];
 D.faits.forEach(function(f){GRAVITES.forEach(function(g){if(f[5].indexOf(g[0])>-1){f[10]=g[1];f[11]=g[2]||'';f[12]=g[3]||''}})});
+(function(){function il(m){return new Date(Date.now()-m*6e4).toISOString().slice(0,16)}
+D.faits.forEach(function(f){if(f[5].indexOf('affrontements entre groupes de jeunes')>-1){f[2]=il(25);f[9]=il(40);f[15]={vu:il(8)}}
+if(f[5].indexOf("Panne majeure d'un réseau social")>-1){f[2]=il(50);f[9]=il(70);f[15]={national:true,vu:il(12)}}})})();
 window.PLUSIEURS_PAYS=true;window.PAGES_PAR_PAYS=true;
 demarrer(D);
 function id(x){return document.getElementById(x)}
