@@ -253,18 +253,15 @@ var g={};
 DERNIERS.forEach(function(i){var v=VILLE_FAIT[i];if(!v)return;var k=PAYS_FAIT[i]+'|'+v.nom;(g[k]||(g[k]={v:v,ids:[]})).ids.push(i)});
 Object.keys(g).forEach(function(k){
 var G=g[k],n=G.ids.length,titre=n>1?G.v.nom+' : '+n+' faits':FAITS[G.ids[0]][5],t=Date.now();
-var U={v:G.v,urgences:true,ids:G.ids.filter(function(i){return urgenceDe(i,t).urgent})},seul=n===1&&U.ids.length===1;
-var html=n>1?'<div class="grappe"><b>'+n+'</b></div>':seul?ALERTE:balise(FAITS[G.ids[0]][0]);
-if(U.ids.length&&!seul){
-var tu=U.ids.length>1?G.v.nom+' : '+U.ids.length+' urgences':'Urgence : '+FAITS[U.ids[0]][5];
-if(carte){var mu=L.marker([G.v.lat,G.v.lon],{title:tu,zIndexOffset:3000,icon:L.divIcon({className:'',html:ALERTE,iconSize:[16,16],iconAnchor:[-3,23]})});mu.on('click',function(){ouvrirGrappe(U)});mu.addTo(carte);grappes.push(mu)}
-else{var qu=el('button','fixe dessus');qu.title=tu;qu.innerHTML=ALERTE;qu.addEventListener('click',function(){ouvrirGrappe(U)});poserG(qu,G.v.lat,G.v.lon);grappes.push(qu)}
-}
+G.urgents=G.ids.filter(function(i){return urgenceDe(i,t).urgent});
+var rouge=G.urgents.length>0,seul=rouge;
+if(rouge)titre=n>1?G.v.nom+' : '+n+' faits, dont '+G.urgents.length+' en cours':'En cours : '+FAITS[G.ids[0]][5];
+var html=n>1?'<div class="grappe'+(rouge?' urgente':'')+'"><b>'+n+'</b></div>':rouge?ALERTE:balise(FAITS[G.ids[0]][0]);
 if(carte){
-var m=L.marker([G.v.lat,G.v.lon],{title:titre,zIndexOffset:seul?3000:n>1?1000:0,icon:L.divIcon({className:'',html:html,iconSize:n>1?[26,26]:[14,14],iconAnchor:n>1?[13,13]:[7,7]})});
+var m=L.marker([G.v.lat,G.v.lon],{title:titre,zIndexOffset:rouge?3000:n>1?1000:0,icon:L.divIcon({className:'',html:html,iconSize:n>1?[26,26]:rouge?[16,16]:[14,14],iconAnchor:n>1?[13,13]:rouge?[8,8]:[7,7]})});
 m.on('click',function(){ouvrirGrappe(G)});m.addTo(carte);grappes.push(m);
 }else{
-var q=el('button','fixe');q.title=titre;q.innerHTML=html;if(n>1)q.style.zIndex=5;q.addEventListener('click',function(){ouvrirGrappe(G)});poserG(q,G.v.lat,G.v.lon);grappes.push(q);
+var q=el('button','fixe');q.title=titre;q.innerHTML=html;if(n>1)q.style.zIndex=5;if(rouge)q.style.zIndex=9;q.addEventListener('click',function(){ouvrirGrappe(G)});poserG(q,G.v.lat,G.v.lon);grappes.push(q);
 }
 });
 }
@@ -274,10 +271,11 @@ var b=id('grappe-liste');
 if(!b){b=el('div','grappe-liste verre');b.id='grappe-liste';document.body.appendChild(b)}
 b.textContent='';
 var t=el('div','grappe-tete'),x=el('button','fermer','×');x.setAttribute('aria-label','Fermer');x.addEventListener('click',function(){b.hidden=true});
-t.appendChild(el('strong','',G.v.nom+' · '+G.ids.length+(G.urgences?' urgences':' faits')));t.appendChild(x);b.appendChild(t);
-G.ids.slice().sort(function(a,c){return FAITS[a][2]<FAITS[c][2]?1:-1}).forEach(function(i){
-var f=FAITS[i],q=el('button','grappe-fait');q.setAttribute('data-cat',f[0]);
-var h=el('span','fait-tete');h.appendChild(el('span','fait-cat',NOMS[f[0]]));h.appendChild(el('i','',court(f[2])));
+t.appendChild(el('strong','',G.v.nom+' · '+G.ids.length+(G.ids.length>1?' faits':' fait')));t.appendChild(x);b.appendChild(t);
+var urg=G.urgents||[];
+G.ids.slice().sort(function(a,c){var x=urg.indexOf(a)>-1,y=urg.indexOf(c)>-1;return x!==y?(x?-1:1):(FAITS[a][2]<FAITS[c][2]?1:-1)}).forEach(function(i){
+var f=FAITS[i],enc=urg.indexOf(i)>-1,q=el('button','grappe-fait'+(enc?' en-cours':''));q.setAttribute('data-cat',f[0]);
+var h=el('span','fait-tete');h.appendChild(el('span','fait-cat',(enc?'EN COURS · ':'')+NOMS[f[0]]));h.appendChild(el('i','',court(f[2])));
 q.appendChild(h);q.appendChild(el('span','titre',f[5]));
 q.addEventListener('click',function(){b.hidden=true;choisir(i,false)});b.appendChild(q);
 });

@@ -74,8 +74,12 @@ html:not([data-vue]) .echelle-titre{display:none}
 .alerte i{position:absolute;inset:-8px;border-radius:99px;border:2px solid #FF1F2D;opacity:0;animation:onde 1.6s ease-out infinite;pointer-events:none}
 html[data-vue] .alerte{transform:scale(var(--z))}
 html[data-vue="accueil"] .leaflet-marker-pane .alerte{display:none!important}
-.fixe.dessus{z-index:9;margin:-15px 0 0 11px}
-@media (prefers-reduced-motion:reduce){.alerte b,.alerte i{animation:none}}
+.grappe.urgente{background:#FF1F2D;color:#fff;box-shadow:0 0 0 2px #fff,0 0 16px #FF1F2D;position:relative}
+.grappe.urgente::after{content:"";position:absolute;inset:-9px;border-radius:99px;border:2px solid #FF1F2D;opacity:0;animation:onde 1.6s ease-out infinite;pointer-events:none}
+.grappe.urgente b{animation:clignote 1s steps(2) infinite}
+.grappe-fait.en-cours{border-color:#FF1F2D}
+.grappe-fait.en-cours .fait-cat{color:#FF6B74}
+@media (prefers-reduced-motion:reduce){.alerte b,.alerte i,.grappe.urgente::after,.grappe.urgente b{animation:none}}
 .ihm[data-bande="bleu"] .urgence{background:#1F5FBF}
 .ihm[data-bande="bleu"] .urgence strong{display:none}
 .ihm[data-bande="bleu"] .urgence .defile{padding-left:14px}
