@@ -290,10 +290,9 @@ var f=FAITS[i],u=f[15]||{},EV=window.MATRICE?window.MATRICE.evenements:{},pts=0,
 (f[10]||[]).forEach(function(c){var e=EV[c];if(!e)return;if(e[1]>pts)pts=e[1];if(e[1]||e[2])matrice=true});
 var national=!!u.national||pts>0,grave=!!u.grave||pts>=6,debut=temps(f[2]),vu=u.vu?Math.max(debut,temps(u.vu)):debut,fin=u.fin?temps(u.fin):vu+SILENCE;
 var important=national||grave,encours=t>=debut&&t<fin;
-var securitaire=f[0]==='securite'||f[0]==='defense'||matrice;
 return {
 majeur:national&&grave&&encours,                                   // seul à défiler, sur l'accueil comme dans son pays
-urgent:(important&&encours)||(securitaire&&!u.fin&&t>=debut&&t-debut<DUREE_LOCALE),   // bande du pays et point rouge
+urgent:(important&&encours)||(!u.fin&&!u.termine&&t>=debut&&t-vu<DUREE_LOCALE),   // tout fait en cours, quelle que soit sa catégorie : bande du pays et point rouge
 bleu:national&&!(grave&&encours)&&t>=debut&&t<fin+RAPPEL              // impact national sans gravité, ou terminé depuis peu
 };
 }
