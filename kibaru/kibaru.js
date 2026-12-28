@@ -348,8 +348,10 @@ var maj=[],urg=[],bleu=[];
 FAITS.forEach(function(f,i){
 var p=PAYS_FAIT[i];if(rangPays(p)<0||(nom&&p!==nom))return;
 var u=urgenceDe(i,t),texte=(nom?'':p.toUpperCase()+' : ')+f[5];
-if(u.majeur)maj.push(texte);if(u.urgent)urg.push(texte);if(u.bleu)bleu.push(texte);
+var e=[f[2],texte];if(u.majeur)maj.push(e);if(u.urgent)urg.push(e);if(u.bleu)bleu.push(e);
 });
+var recents=function(l){return l.sort(function(x,y){return x[0]<y[0]?1:x[0]>y[0]?-1:0}).map(function(x){return x[1]})};
+maj=recents(maj);urg=recents(urg);bleu=recents(bleu);
 var liste=maj.length?maj:(nom&&urg.length?urg:null);
 if(liste)return {couleur:'rouge',texte:liste.join('   •   ')};
 return {couleur:'bleu',texte:bleu.join('   •   ')};
