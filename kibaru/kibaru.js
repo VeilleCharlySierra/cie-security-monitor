@@ -51,7 +51,7 @@ id('fiche-lieu').textContent=o.lieu;
 id('fiche-texte').textContent=o.texte;
 var lien=id('fiche-lien'),sans=id('fiche-sans-lien');
 if(lien){var bon=/^https?:\/\//.test(o.lien||'');lien.hidden=!bon;if(bon)lien.href=o.lien;if(sans)sans.hidden=bon||!MULTI}
-cible=o.point||null;ficheCarte.style.display=cible?'':'none';
+cible=GRAPPER?null:(o.point||null);ficheCarte.style.display=cible?'':'none';   // site public : pas de renvoi du fait vers la carte
 fiche.hidden=false;volets('fiche');
 }
 function fermerFiche(){fiche.hidden=true;fiches.forEach(function(x){x.classList.remove('actif')})}
@@ -284,7 +284,7 @@ fiches.forEach(function(x,j){x.classList.toggle('actif',j===i)});
 fiches[i].scrollIntoView({block:'nearest'});
 ouvrirFiche({cat:f[0],etiquette:NOMS[f[0]],source:f[7]||'Presse en ligne',mode:f[8]||'Publié après vérification',titre:f[5],alerte:longue(f[2]),date:jour(f[9]||f[2]),remonte:jour(f[2]),lieu:/\(/.test(f[1])?f[1]:f[1]+' ('+PAYS_FAIT[i]+')',texte:GRAPPER?resume(f[6]):f[6],lien:f[14]||'',point:[f[3],f[4]]});
 fiches[i].classList.add('actif');
-if(carte&&deplacer&&!etroit())carte.flyTo([f[3],f[4]],Math.max(carte.getZoom(),8.5),{duration:.6});
+if(carte&&deplacer&&!etroit()&&!GRAPPER)carte.flyTo([f[3],f[4]],Math.max(carte.getZoom(),8.5),{duration:.6});
 }
 function afficher(){
 if(MULTI){majPuces();majFaitsJour()}
