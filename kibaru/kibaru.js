@@ -282,14 +282,40 @@ q.addEventListener('click',function(){b.hidden=true;choisir(i,false)});b.appendC
 b.hidden=false;
 }
 function fermerGrappe(){var b=id('grappe-liste');if(b)b.hidden=true}
-function ouvrirMonde(){
-var b=id('grappe-liste');
-if(!b){b=el('div','grappe-liste verre');b.id='grappe-liste';document.body.appendChild(b)}
-b.textContent='';
-var t=el('div','grappe-tete'),x=el('button','fermer','×');x.setAttribute('aria-label','Fermer');x.addEventListener('click',function(){b.hidden=true});
-t.appendChild(el('strong','','Actualités internationales'));t.appendChild(x);b.appendChild(t);
-b.appendChild(el('p','monde-attente','Cette rubrique arrive bientôt.'));
-b.hidden=false;
+var SRC_MONDE=window.SOURCES_MONDE||[],ACTUS=(window.ACTUS_MONDE||[]).slice().sort(function(a,b){return a[1]<b[1]?1:-1}),srcMonde='';
+function ouvrirMonde(){if(PAR_PAGE&&!PAGE_MONDE){location.href=(PAGE_PAYS?'../':'')+'international/';return}montrerMonde()}
+function fermerMonde(){if(PAGE_MONDE){location.href='../';return}var m=id('monde');if(m)m.hidden=true;try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}
+function montrerMonde(){
+var m=id('monde');
+if(!m){
+m=el('section','monde');m.id='monde';m.setAttribute('aria-label','Actualités internationales');document.body.appendChild(m);
+var tete=el('div','monde-tete'),r=el('button','monde-retour','‹ Carte de l\'Afrique de l\'Ouest');r.type='button';r.addEventListener('click',fermerMonde);
+tete.appendChild(r);tete.appendChild(el('h1','','Actualités internationales'));m.appendChild(tete);
+m.appendChild(el('p','monde-note','Titres relevés sur les sites des médias. Un clic ouvre l\'article sur le site d\'origine.'));
+var puces=el('div','monde-sources');puces.id='monde-sources';m.appendChild(puces);
+var liste=el('div','monde-liste');liste.id='monde-liste';m.appendChild(liste);
+}
+m.style.top=Math.round(document.querySelector('.tete').getBoundingClientRect().bottom)+'px';
+m.hidden=false;fermerGrappe();remplirMonde();
+if(!PAGE_MONDE)try{history.replaceState(null,'','#international')}catch(e){}
+}
+function remplirMonde(){
+var puces=id('monde-sources'),liste=id('monde-liste');puces.textContent='';liste.textContent='';
+[['','Toutes']].concat(SRC_MONDE).forEach(function(sc){
+var n=sc[0]?ACTUS.filter(function(a){return a[0]===sc[0]}).length:ACTUS.length,b=el('button','monde-source'+(srcMonde===sc[0]?' actif':''),sc[1]+' ');
+b.type='button';b.appendChild(el('b','',String(n)));b.addEventListener('click',function(){srcMonde=sc[0];remplirMonde()});puces.appendChild(b);
+});
+var noms={},sites={};SRC_MONDE.forEach(function(sc){noms[sc[0]]=sc[1];sites[sc[0]]=sc[2]});
+var vus=ACTUS.filter(function(a){return !srcMonde||a[0]===srcMonde});
+vus.forEach(function(a){
+var c=el('a','monde-article');c.href=a[3];c.target='_blank';c.rel='noopener nofollow';
+var h=el('span','monde-ligne');h.appendChild(el('span','monde-media',noms[a[0]]||a[0]));h.appendChild(el('i','',jour(a[1])+' · '+a[1].slice(11,16)+' UTC'));
+c.appendChild(h);c.appendChild(el('span','monde-titre',a[2]));liste.appendChild(c);
+});
+if(!vus.length){
+var v=el('p','monde-vide',srcMonde?'Pas encore de titres relevés pour '+noms[srcMonde]+'.':'Pas encore de titres relevés.');liste.appendChild(v);
+if(srcMonde&&sites[srcMonde]){var l=el('a','monde-site','Ouvrir le site de '+noms[srcMonde]);l.href=sites[srcMonde];l.target='_blank';l.rel='noopener nofollow';liste.appendChild(l)}
+}
 }
 var H1=36e5,DUREE_LOCALE=H1,SILENCE=2*H1,RAPPEL=24*H1;
 function urgenceDe(i,t){
@@ -530,6 +556,7 @@ monde.addEventListener('click',ouvrirMonde);id('drapeaux').appendChild(monde);
 var PAR_PAGE=MULTI&&window.PAGES_PAR_PAYS===true&&/^https?:$/.test(location.protocol);
 var dernier=decodeURIComponent(location.pathname.replace(/index\.html$/,'').replace(/\/$/,'').split('/').pop()||''),PAGE_PAYS=null;
 if(PAR_PAGE)ZONES.forEach(function(p){if(p[0]!==RETIRE&&adresse(p[0])===dernier)PAGE_PAYS=p[0]});
+var PAGE_MONDE=PAR_PAGE&&dernier==='international';
 var suiteAnnonce=null;
 function annonce(suite){
 var vu=0;try{vu=+sessionStorage.getItem('vignette')||0}catch(e){}
@@ -662,6 +689,7 @@ var voulu=(location.hash||'').slice(1),depart=PAGE_PAYS,ouvert=/^f(\d+)$/.exec(v
 if(!depart)ZONES.forEach(function(p){if(voulu&&adresse(p[0])===voulu)depart=p[0]});
 ouvrirPays(depart);
 if(ouvert&&FAITS[+ouvert[1]]&&PAYS_FAIT[+ouvert[1]]===depart)choisir(+ouvert[1],false);
+if(MULTI&&(PAGE_MONDE||voulu==='international'))montrerMonde();
 racine.removeAttribute('data-pret');
 }
 id('region').addEventListener('click',function(e){
@@ -820,6 +848,7 @@ D.faits.forEach(function(f){GRAVITES.forEach(function(g){if(f[5].indexOf(g[0])>-
 (function(){function il(m){return new Date(Date.now()-m*6e4).toISOString().slice(0,16)}
 D.faits.forEach(function(f){if(f[5].indexOf('affrontements entre groupes de jeunes')>-1){f[2]=il(25);f[9]=il(40);f[15]={vu:il(8)}}
 if(f[5].indexOf("Panne majeure d'un réseau social")>-1){f[2]=il(50);f[9]=il(70);f[15]={national:true,vu:il(12)}}})})();
+window.SOURCES_MONDE=[["f24", "France 24", "https://www.france24.com/fr/"], ["rfi", "RFI", "https://www.rfi.fr/fr/"], ["cnn", "CNN", "https://edition.cnn.com/world"], ["bbc", "BBC", "https://www.bbc.com/news/world"], ["sputnik", "Sputnik Afrique", "https://fr.sputniknews.africa/"], ["aj", "Al Jazeera", "https://www.aljazeera.com/"]];window.ACTUS_MONDE=[["aj", "2026-12-28T06:31", "Paraguay : des habitants quittent leurs maisons inondées, le fleuve atteint un niveau record", "https://www.aljazeera.com/video/newsfeed/2026/12/28/residents-flee-flooded-homes-in-paraguay-as-river-rises-to-a-record-level"], ["aj", "2026-12-28T05:19", "Football : des supporters de Manchester United manifestent alors que le club quitte la dernière place", "https://www.aljazeera.com/video/newsfeed/2026/12/28/red-rebellion-fans-protest-as-united-climb-off-bottom-of-table"], ["aj", "2026-12-28T03:55", "États-Unis : Donald Trump juge la Réserve fédérale plus « dangereuse » que la Chine ou la Russie", "https://www.aljazeera.com/economy/2026/12/28/trump-says-us-federal-reserve-more-dangerous-enemy-than-china-or-russia"], ["aj", "2026-12-28T03:41", "Japon : deux condamnés à mort exécutés, selon la presse locale", "https://www.aljazeera.com/news/2026/12/28/japan-executes-two-death-row-inmates-local-media-report"], ["aj", "2026-12-28T03:36", "Singapour : la société Megaspeed poursuivie pour transfert illégal de puces Nvidia", "https://www.aljazeera.com/economy/2026/12/28/singapore-charges-megaspeed-with-illegally-transferring-nvidia-chips"], ["aj", "2026-12-28T02:16", "Liban : trois explosions dans la banlieue sud de Beyrouth", "https://www.aljazeera.com/video/newsfeed/2026/12/28/three-explosions-in-beiruts-southern-suburbs"], ["sputnik", "2026-12-27T16:09", "Niger : la finale de la compétition de lutte Kokowa réunit jusqu'aux Premiers ministres", "https://fr.sputniknews.africa/20261227/au-niger-la-finale-de-la-competition-de-lutte--kokowa-attire-jusquaux-premiers-ministres-1092107690.html"], ["sputnik", "2026-12-27T11:58", "Cuba : Washington accentue la pression, une base mobile signalée près de l'île", "https://fr.sputniknews.africa/20261227/tension-autour-de-cuba-washington-accroit-la-pression-une-base-mobile-reperee-a-proximite-de-lile-1092101110.html"], ["sputnik", "2026-12-25T09:13", "Ukraine : le ministère russe de la Défense affirme que Kiev a violé le cessez-le-feu 3 210 fois en 24 heures", "https://fr.sputniknews.africa/20261225/les-forces-ukrainiennes-ont-viole-le-cessez-le-feu-3210-fois-en-24-h-annonce-la-defense-1092053581.html"], ["sputnik", "2026-12-24T09:06", "Ukraine : Moscou affirme que Kiev a violé le cessez-le-feu 346 fois depuis minuit", "https://fr.sputniknews.africa/20261224/kiev-a-deja-viole-le-cessez-le-feu-a-346-reprises-depuis-minuit---ministere-russe-de-la-defense-1092025331.html"], ["sputnik", "2026-12-23T06:00", "Tribune de Viktor Medvedtchouk sur un « espace militaire » nordique pour l'Ukraine", "https://fr.sputniknews.africa/20261223/danemark-norvege-et-suede-developpent-un-espace-militaire-pour-lukraine-par-viktor-medvedtchouk-1091983874.html"], ["sputnik", "2026-12-22T10:27", "Moscou : lancement du 13e concours international de photojournalisme Stenine", "https://fr.sputniknews.africa/20261222/le-13e-concours-international-de-photojournalisme-stenine-a-ete-lance-a-moscou-1091972164.html"]];
 window.PLUSIEURS_PAYS=true;window.PAGES_PAR_PAYS=true;
 demarrer(D);
 function id(x){return document.getElementById(x)}
