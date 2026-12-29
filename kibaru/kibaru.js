@@ -106,9 +106,9 @@ else{
 INVITE=Math.round(document.querySelector('.invite').getBoundingClientRect().height||22)+8;
 var besoin=INVITE+Math.round((innerWidth-16)*.645)+34,libre=innerHeight-HAUT-drap-8;
 CARTE=Math.round(Math.max(180,Math.min(besoin,libre-128)));
-var pubh=Math.max(72,libre-CARTE-4),caseh=pubh-22,pave=caseh>=250;
+var pubh=Math.max(72,libre-CARTE-4),caseh=pubh-22,pave=caseh>=250,grand=caseh>=280&&innerWidth>=364;   // grand rectangle 336 × 280 quand l'écran le permet
 racine.setAttribute('data-pub',pave?'grande':'petite');
-racine.style.setProperty('--pubh',(pave?272:pubh)+'px');racine.style.setProperty('--caseh',(pave?250:caseh)+'px');racine.style.setProperty('--casew',(pave?300:320)+'px');
+racine.style.setProperty('--pubh',(grand?302:pave?272:pubh)+'px');racine.style.setProperty('--caseh',(grand?280:pave?250:caseh)+'px');racine.style.setProperty('--casew',(grand?336:pave?300:320)+'px');
 }
 racine.style.setProperty('--carte',CARTE+'px');
 }
