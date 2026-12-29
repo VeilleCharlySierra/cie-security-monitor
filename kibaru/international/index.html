@@ -10,7 +10,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@600;700;800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <style>html{background:#0A0F0D}html[data-pret="non"] body{visibility:hidden}</style>
-<link rel="stylesheet" href="../kibaru.css?v=b9909c791a">
+<link rel="stylesheet" href="../kibaru.css?v=d1afd548a0">
 <script>setTimeout(function(){document.documentElement.removeAttribute("data-pret")},6000)</script>
 </head>
 <body data-etat="ouvert">
@@ -22,7 +22,7 @@
 <header class="tete">
 <div class="marque">
 <h1><span class="mot" aria-label="KIBARU"><span style="color:#009E49">K</span><span style="color:#FCD116">I</span><span style="color:#CE1126">B</span><span style="color:#F77F00">A</span><span style="color:#0072C6">R</span><span style="color:#FFFFFF">U</span></span></h1><small class="devise">– Plateforme de veille sécuritaire Afrique de l'Ouest</small>
-<span class="demo">Démonstration</span>
+
 </div>
 <div class="outils">
 <div class="horloge" id="horloge" aria-label="Heure UTC">--/--/---- --:--:-- UTC</div>
@@ -83,7 +83,7 @@
 <dt>Lieu exact :</dt><dd id="fiche-lieu"></dd>
 </dl>
 <p id="fiche-texte"></p>
-<a class="fiche-lien" id="fiche-lien" target="_blank" rel="noopener nofollow" hidden>Voir la publication d'origine</a><span class="fiche-sans-lien" id="fiche-sans-lien" hidden>Lien de la publication d'origine : absent de cet exemple</span>
+<a class="fiche-lien" id="fiche-lien" target="_blank" rel="noopener nofollow" hidden>Voir la publication d'origine</a><span class="fiche-sans-lien" id="fiche-sans-lien" hidden></span>
 <button class="fiche-carte" id="fiche-carte">Voir sur la carte</button>
 </aside>
 <section class="vols verre" id="vols" aria-label="Vols au départ et à l'arrivée d'Abidjan" hidden>
@@ -94,7 +94,7 @@
 <div class="onglets" role="tablist"><button class="onglet" role="tab" data-sens="departs" aria-selected="true">Départs</button><button class="onglet" role="tab" data-sens="arrivees" aria-selected="false">Arrivées</button></div>
 <div class="vols-colonnes"><span>HEURE</span><span>VOL</span><span id="vols-colonne">DESTINATION</span><span>STATUT</span></div>
 <div id="vols-liste"></div>
-<div class="vols-note">Horaires donnés à titre d'exemple.</div>
+<div class="vols-note"></div>
 </section>
 <section class="info verre" id="info" hidden>
 <div class="info-tete"><h3 id="info-titre"></h3><button class="fermer" id="info-fermer" aria-label="Fermer">×</button></div>
@@ -102,7 +102,7 @@
 <ul id="info-liste"></ul>
 <small>Contenu à définir ensemble.</small>
 </section>
-<div class="echelle verre" aria-label="Niveau de stabilité des zones"><b class="echelle-titre">Niveau de stabilité</b><span><i style="background:var(--n-stable)"></i>Stable</span><span><i style="background:var(--n-vigilance)"></i>Vigilance</span><span><i style="background:var(--n-eleve)"></i>Élevé</span><span><i style="background:var(--n-critique)"></i>Critique</span><span>· niveaux d'exemple</span></div>
+<div class="echelle verre" aria-label="Niveau de stabilité des zones"><b class="echelle-titre">Niveau de stabilité</b><span><i style="background:var(--n-stable)"></i>Stable</span><span><i style="background:var(--n-vigilance)"></i>Vigilance</span><span><i style="background:var(--n-eleve)"></i>Élevé</span><span><i style="background:var(--n-critique)"></i>Critique</span></div>
 <div class="plein" id="plein" role="dialog" aria-label="Publicité" hidden><button class="plein-fermer" id="plein-fermer" aria-label="Fermer la publicité">×</button><small>Publicité · annonce plein écran de Google, fermée par la croix</small><div class="plein-case">Espace publicitaire Google en plein écran</div></div>
 <div class="plein fenetre" id="fenetre-rapport" role="dialog" aria-label="Générer un rapport" hidden>
 <div class="carte-rapport verre">
@@ -169,6 +169,6 @@
 </div>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
-<script src="../kibaru.js?v=b9909c791a"></script>
+<script src="../kibaru.js?v=d1afd548a0"></script>
 </body>
 </html>
