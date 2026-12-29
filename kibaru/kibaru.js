@@ -178,7 +178,7 @@ return m;
 function calculerNiveaux(){
 if(!window.MOTEUR_NIVEAUX||!window.MATRICE)return false;
 var avant=CALCUL?JSON.stringify([CALCUL.zones,CALCUL.pays]):'';
-CALCUL=window.MOTEUR_NIVEAUX(window.MATRICE,FAITS.map(function(f,i){return {pays:PAYS_FAIT[i],zone:zoneDe(f[3],f[4],PAYS_FAIT[i]),lat:f[3],lon:f[4],t:temps(f[9]||f[2]),ev:f[10]||[],frontiere:f[11]||'',commune:f[12]||'',crapuleux:!!f[13],titre:f[5]}}),Date.now());
+CALCUL=window.MOTEUR_NIVEAUX(window.MATRICE,FAITS.map(function(f,i){return {pays:PAYS_FAIT[i],zone:zoneDe(f[3],f[4],PAYS_FAIT[i]),lat:f[3],lon:f[4],t:temps(f[9]||f[2]),ev:f[10]||[],frontiere:f[11]||'',commune:f[12]||'',crapuleux:!!f[13],titre:f[5],genre:f[16]||'',fin:(function(u){return u.fin?temps(u.fin):u.vu?temps(u.vu)+2*36e5:null})(f[15]||{})}}),Date.now());
 return avant!==JSON.stringify([CALCUL.zones,CALCUL.pays]);
 }
 calculerNiveaux();
@@ -789,7 +789,13 @@ window.MATRICE={"regles":{"duree":{"critique":168,"eleve":120,"vigilance":72},"f
    4. Échelle : la ville, pas la commune. Un fait limité à une commune compte un cran plus bas tant que moins de
       R.communes_min communes sont touchées, sauf dans le quartier de la présidence.
    5. Les faits locaux ne pèsent sur le pays qu'à partir de R.localites_min localités touchées, sauf une capitale au niveau Critique.
-   6. Aucune moyenne : le niveau monte, puis ne redescend que par paliers ; jamais sous le plancher d'une zone d'opérations. */
+   6. Aucune moyenne : le niveau monte, puis ne redescend que par paliers ; jamais sous le plancher d'une zone d'opérations.
+   7. Un fait d'insécurité ordinaire ou de météo (genre « criminalite » ou « meteo ») ne pèse que sur sa localité :
+      il colore sa zone mais n'entre pas dans le calcul national.
+   8. Le pays ne passe au niveau Critique que par un événement national « absolu », ou par un fait Critique de nature
+      terroriste, militaire ou de soulèvement populaire (genre) survenu dans la ville de la présidence.
+   9. Combats et pillages (genre « militaire » ou « soulevement ») : dès qu'ils ont cessé (f.fin dépassé), le fait ne tient plus
+      le niveau Critique ni la valeur d'un absolu ; le niveau redescend aussitôt. */
 (function(racine){
   var RG={stable:0,vigilance:1,eleve:2,critique:3},NOM=['stable','vigilance','eleve','critique'],H=36e5,J=864e5;
   function simple(t){return String(t).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim()}
@@ -801,7 +807,10 @@ window.MATRICE={"regles":{"duree":{"critique":168,"eleve":120,"vigilance":72},"f
       var g=0,lib='',nats=[],crap=!!f.crapuleux,imm=false;
       (f.ev||[]).forEach(function(c){var e=EV[c];if(!e)return;if(e[3])crap=true;if(e[4])imm=true;if(e[1])nats.push([c,e[1],e[0],e[4]]);var r=RG[e[2]]||0;if(r>g){g=r;lib=e[0]}});
       if(crap){nats=[];if(g>1)g=1}     // règle 3
-      return nats.length||g?{pays:f.pays,zone:f.zone,lat:f.lat,lon:f.lon,t:f.t,frontiere:f.frontiere,commune:f.commune||'',titre:f.titre,nats:nats,g:g,crap:crap,imm:imm&&!crap,ligne:nats.length?nats.slice().sort(function(a,b){return b[1]-a[1]})[0][2]:lib}:null;
+      var genre=f.genre||'',local=genre==='criminalite'||genre==='meteo',special=genre==='terroriste'||genre==='militaire'||genre==='soulevement';
+      if(local)nats=[];                // règle 7
+      if((genre==='militaire'||genre==='soulevement')&&f.fin!=null&&f.fin<=maintenant){if(g>2)g=2;nats=nats.map(function(n){return [n[0],Math.min(n[1],6),n[2],n[3]]})}   // règle 9
+      return nats.length||g?{pays:f.pays,zone:f.zone,lat:f.lat,lon:f.lon,t:f.t,frontiere:f.frontiere,commune:f.commune||'',titre:f.titre,nats:nats,g:g,crap:crap,local:local,special:special,imm:imm&&!crap,ligne:nats.length?nats.slice().sort(function(a,b){return b[1]-a[1]})[0][2]:lib}:null;
     }).filter(Boolean);
     // rang encore tenu par un niveau r atteint il y a `age` heures : il descend d'un cran à la fois
     function tenue(r,age,ops){var f=ops?R.facteur_ops:1;while(r>0){var d=R.duree[NOM[r]]*f;if(age<d)return r;age-=d;r--}return 0}
@@ -818,7 +827,7 @@ window.MATRICE={"regles":{"duree":{"critique":168,"eleve":120,"vigilance":72},"f
       return mieux;
     }
     function unPays(nom,t){
-      var P=M.pays[nom],part=R.budget_territoire/P.zones,ent={},natLignes={},nat=0,cause=null;
+      var P=M.pays[nom],part=R.budget_territoire/P.zones,ent={},natLignes={},nat=0,cause=null,absolu=false;
       function entite(cle,poids,plancher,zone,genre){return ent[cle]||(ent[cle]={poids:poids,plancher:plancher,ops:plancher>=2,zone:zone,genre:genre,rang:0,fait:null,faits:[],quartiers:[]})}
       P.villes.forEach(function(v){var E=entite('v:'+v.nom,v.poids,RG[P.planchers[v.zone]]||0,v.zone,'ville');E.capitale=v.role!=='ville';E.quartiers=(v.quartiers||[]).map(simple)});
       Object.keys(P.planchers).forEach(function(z){entite('z:'+z,part,RG[P.planchers[z]],z,'zone')});
@@ -843,6 +852,7 @@ window.MATRICE={"regles":{"duree":{"critique":168,"eleve":120,"vigilance":72},"f
         var L=natLignes[c],ts=L.faits.map(function(f){return f.t}),a=L.pts>=12||L.imm?Math.max.apply(null,ts):recurrent(ts);
         if(a===null)return;
         var pts=tenueNat(L.pts,(t-a)/H);if(!pts)return;
+        if(pts>=12)absolu=true;
         nat+=pts;var f=L.faits.filter(function(x){return x.t===a})[0];
         if(!cause||pts>cause.pts||(pts===cause.pts&&f.t>cause.f.t))cause={pts:pts,f:f};
       });
@@ -854,23 +864,31 @@ window.MATRICE={"regles":{"duree":{"critique":168,"eleve":120,"vigilance":72},"f
           var communes={};E.faits.forEach(function(f){if(f.commune&&E.genre==='ville'&&E.quartiers.indexOf(simple(f.commune))<0&&tenue(f.g,(t-f.t)/H,E.ops))communes[simple(f.commune)]=1});
           var plusieurs=Object.keys(communes).length>=R.communes_min;
           var items=E.faits.map(function(f){var partiel=f.commune&&E.genre==='ville'&&E.quartiers.indexOf(simple(f.commune))<0;return {r:partiel&&!plusieurs?f.g-1:f.g,f:f}});
-          for(var L=3;L>=1;L--){
-            var du=items.filter(function(i){return i.r>=L}),ts=du.map(function(i){return i.f.t});if(!ts.length)continue;
-            // règle 2 : récurrence, sauf un fait Critique dans une capitale
-            var a=L===3&&E.capitale?Math.max.apply(null,ts):recurrent(ts);
-            // attentats et attaques armées : dès le premier fait
-            du.forEach(function(i){if(i.f.imm&&(a===null||i.f.t>a))a=i.f.t});
-            if(a===null)continue;
-            var r=tenue(L,(t-a)/H,E.ops);
-            if(r>E.rang){E.rang=r;E.fait=du.filter(function(i){return i.f.t===a})[0].f}
-          }
+          // rang de la localité (tous ses faits) et rang compté pour le pays (règles 7 et 8)
+          var rangDe=function(liste){
+            var mieux=0,fait=null;
+            for(var L=3;L>=1;L--){
+              var du=liste.filter(function(i){return i.r>=L}),ts=du.map(function(i){return i.f.t});if(!ts.length)continue;
+              // règle 2 : récurrence, sauf un fait Critique dans une capitale
+              var a=L===3&&E.capitale?Math.max.apply(null,ts):recurrent(ts);
+              // attentats et attaques armées : dès le premier fait
+              du.forEach(function(i){if(i.f.imm&&(a===null||i.f.t>a))a=i.f.t});
+              if(a===null)continue;
+              var r=tenue(L,(t-a)/H,E.ops);
+              if(r>mieux){mieux=r;fait=du.filter(function(i){return i.f.t===a})[0].f}
+            }
+            return [mieux,fait];
+          };
+          var loc=rangDe(items);E.rang=loc[0];E.fait=loc[1];
+          var pays=rangDe(items.filter(function(i){return !i.f.local}).map(function(i){return {r:E.capitale&&i.r>=3&&!i.f.special?2:i.r,f:i.f}}));E.rn=pays[0];E.fn=pays[1];
         }
-        if(E.rang)touchees++;
-        if(E.rang===3&&E.capitale){capitales+=E.poids*2;if(!hautCap||E.fait.t>hautCap.fait.t)hautCap=E}
-        if(E.rang>=2){fort+=E.poids*(E.rang===3?2:1);if(!haut||E.rang>haut.rang||(E.rang===haut.rang&&E.fait.t>haut.fait.t))haut=E}
+        var rn=E.rn||0,N={rang:rn,fait:E.fn,poids:E.poids};
+        if(rn)touchees++;
+        if(rn===3&&E.capitale){capitales+=E.poids*2;if(!hautCap||N.fait.t>hautCap.fait.t)hautCap=N}
+        if(rn>=2){fort+=E.poids*(rn===3?2:1);if(!haut||rn>haut.rang||(rn===haut.rang&&N.fait.t>haut.fait.t))haut=N}
         // un plancher pèse pour sa part de territoire ; une ville en zone d'opérations ne pèse que lorsque des faits s'y produisent
         else if(E.plancher>=2){if(E.genre==='zone')planch+=E.poids}
-        else if(E.rang===1){faible+=Math.min(1,E.poids);if(!haut)haut=E}
+        else if(rn===1){faible+=Math.min(1,E.poids);if(!haut)haut=N}
         if(E.zone){var z=Math.max(E.rang,E.genre==='frontiere'?0:E.plancher);if(z>(zones[E.zone]||0))zones[E.zone]=z}
       });
       // règle 5 : nombre minimal de localités, sauf une capitale au niveau Critique
@@ -878,6 +896,7 @@ window.MATRICE={"regles":{"duree":{"critique":168,"eleve":120,"vigilance":72},"f
       // des signaux faibles seuls restent en Vigilance ; les planchers seuls ne donnent jamais Critique
       var base=Math.min(R.plafond_planchers,Math.min(planch,R.plafond_planchers)+Math.min(faible,R.plafond_faible)),score=base+fort+nat;
       var sc=score+1e-9,rang=sc>=R.seuils[2]?3:sc>=R.seuils[1]?2:sc>=R.seuils[0]?1:0;   // marge contre les arrondis de calcul
+      if(rang===3&&!absolu&&!capitales)rang=2;   // règle 8
       return {rang:rang,score:Math.round(score*10)/10,zones:zones,cause:cause,haut:assez?haut:hautCap,detail:{localites:touchees,national:nat,faits:Math.round(fort*10)/10,signaux:Math.round(Math.min(faible,R.plafond_faible)*10)/10,planchers:Math.round(Math.min(planch,R.plafond_planchers)*10)/10}};
     }
     function depuis(t,f){var h=(t-f.t)/H;return h<1?"il y a moins d'une heure":h<48?'il y a '+Math.floor(h)+' h':'il y a '+Math.floor(h/24)+' jours'}
@@ -908,7 +927,7 @@ window.PLUSIEURS_PAYS=true;window.PAGES_PAR_PAYS=true;
 (function(){var fini=false;function iso(t){return t?new Date(t).toISOString().slice(0,16):''}
 function partir(L){if(fini)return;fini=true;var monde=[];(Array.isArray(L)?L:[]).forEach(function(x){
 if(x.zone==='cedeao'&&x.lat!=null&&x.lon!=null){var u=x.en_cours?{vu:iso(x.vu||x.maj)}:{termine:true,fin:iso(x.maj||x.remonte)};if(x.national)u.national=true;if(x.grave)u.grave=true;
-D.faits.push([x.cat,x.lieu||x.ville||x.pays,iso(x.maj||x.remonte),x.lat,x.lon,x.titre,x.texte,(x.sources||[]).join(', '),'',iso(x.date_fait),x.matrice||[],'',x.commune||'',!!x.crapuleux,'',u])}
+D.faits.push([x.cat,x.lieu||x.ville||x.pays,iso(x.maj||x.remonte),x.lat,x.lon,x.titre,x.texte,(x.sources||[]).join(', '),'',iso(x.date_fait),x.matrice||[],'',x.commune||'',!!x.crapuleux,'',u,x.genre||''])}
 else monde.push(x)});window.FAITS_MONDE=monde;demarrer(D)}
 try{fetch('https://moffjvuoismcknetdzfd.supabase.co/rest/v1/rpc/kibaru_faits',{method:'POST',headers:{apikey:'sb_publishable_Zyd6s-ALJxaG0vp1sNdSKw_9e4tvT-W','Content-Type':'application/json'},body:'{}'}).then(function(r){return r.ok?r.json():[]}).then(partir).catch(function(){partir([])})}catch(e){partir([])}
 setTimeout(function(){partir([])},5000)})();
