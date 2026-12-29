@@ -668,7 +668,7 @@ clearTimeout(expliquerNiveau.t);expliquerNiveau.t=setTimeout(function(){b.hidden
 }
 function ouvrirPays(nom){
 var k=nom?rangPays(nom):-1;if(nom&&k<0)nom=null;
-etat.pays=nom;etat.zone=null;feuilleSurvol.textContent='';fermerFiche();fermerGrappe();volets('');
+etat.pays=nom;etat.zone=null;if(id('pays-ici'))id('pays-ici').textContent=nom;feuilleSurvol.textContent='';fermerFiche();fermerGrappe();volets('');
 [].forEach.call(document.querySelectorAll('.zone.choisie'),function(x){x.classList.remove('choisie')});
 [].forEach.call(document.querySelectorAll('#secours .zone title'),function(t){if(!t._texte)t._texte=t.textContent;t.textContent=nom?t._texte:t._texte.split(' · ')[1].split(' — ')[0]});
 racine.setAttribute('data-vue',nom?'pays':'accueil');
@@ -708,6 +708,7 @@ id('plein').hidden=true;if(f)f();
 });
 window.addEventListener('pageshow',function(){id('plein').hidden=true;id('plein').classList.remove('vide')});
 id('pub').hidden=false;id('retour').hidden=false;ihm.appendChild(id('pub'));
+var lr=el('div','ligne-retour'),np=el('span','pays-ici');np.id='pays-ici';id('retour').parentNode.insertBefore(lr,id('retour'));lr.appendChild(id('retour'));lr.appendChild(np);
 id('retour').addEventListener('click',allerAccueil);
 document.querySelector('.marque').addEventListener('click',allerAccueil);
 var pause=false,pos=0,avant=0,attente=0;

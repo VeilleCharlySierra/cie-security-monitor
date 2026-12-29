@@ -485,6 +485,12 @@ html[data-ecran="etroit"] .invite{white-space:nowrap;text-align:center;font-size
 .retour{position:absolute;left:12px;top:max(122px,calc(102px + var(--bande)));display:none;align-items:center;gap:6px;padding:8px 15px 8px 10px;border-radius:999px;font-size:12px;font-weight:700;color:var(--encre);cursor:pointer;z-index:5}
 .retour:hover{border-color:var(--orange);color:var(--orange)}
 html[data-vue="pays"] .retour{display:inline-flex}
+.ligne-retour{position:absolute;left:12px;top:max(122px,calc(102px + var(--bande)));display:none;align-items:center;gap:10px;z-index:5;pointer-events:none}
+html[data-vue="pays"] .ligne-retour{display:flex}
+.ligne-retour .retour{position:static;pointer-events:auto}
+html[data-ecran="etroit"] .ligne-retour{left:8px;top:calc(var(--haut,160px) + 6px);gap:8px}
+.pays-ici{font-size:11px;font-weight:700;color:var(--encre);white-space:nowrap;text-shadow:0 0 4px var(--fond),0 0 4px var(--fond)}
+html[data-ecran="etroit"] .pays-ici{font-size:10px}
 html[data-vue="pays"] #region,html[data-vue="accueil"] #region{display:none}
 html[data-vue] .marque{cursor:pointer}
 html[data-vue="accueil"] .ihm[data-urgence="oui"] .invite{top:90px}
