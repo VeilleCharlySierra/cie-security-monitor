@@ -126,7 +126,8 @@ serrer();window.addEventListener('resize',function(){setTimeout(serrer,0)});if(d
 document.addEventListener('click',function(){fermerRubriques(null)});
 document.addEventListener('keydown',function(e){if(e.key==='Escape')volets('')});
 var d=id('defile');
-function remplirBande(t){d.textContent='';for(var k=0;k<2;k++)for(var j=0;j<3;j++)d.appendChild(el('span','',t))}
+function remplirBande(t){d.textContent='';for(var k=0;k<2;k++)for(var j=0;j<3;j++)d.appendChild(el('span','',t));
+requestAnimationFrame(function(){var l=d.scrollWidth/2;if(l>0)d.style.animationDuration=Math.max(30,Math.round(l/40))+'s'})}
 remplirBande(URGENCE);
 function urgence(oui){ihm.setAttribute('data-urgence',oui?'oui':'non');if(carte)carte.invalidateSize();cadrer()}
 var INFOS={
