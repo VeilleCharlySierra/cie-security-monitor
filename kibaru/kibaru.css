@@ -446,7 +446,6 @@ html[data-ecran="etroit"] .drapeau.inter{margin-left:4px;font-size:8px!important
 .monde-retour{padding:8px 14px;border-radius:99px;border:1px solid rgba(255,255,255,.22);background:var(--verre);color:var(--encre);font:700 13px Inter,sans-serif;cursor:pointer}
 .monde-retour:hover{border-color:var(--orange)}
 .monde-note{flex:none;margin:0 0 10px;font-size:12px;color:var(--gris)}
-.monde-sources{flex:none;display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
 .monde-source{padding:6px 11px;border-radius:99px;border:1px solid rgba(255,255,255,.2);background:transparent;color:var(--encre);font:600 12px Inter,sans-serif;cursor:pointer}
 .monde-source b{font-weight:800;color:var(--orange)}
 .monde-source.actif{background:var(--orange);color:var(--sur-orange);border-color:var(--orange)}

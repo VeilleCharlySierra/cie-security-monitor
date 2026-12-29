@@ -293,7 +293,6 @@ m=el('section','monde');m.id='monde';m.setAttribute('aria-label','Actualités in
 var tete=el('div','monde-tete'),r=el('button','monde-retour','‹ Carte de l\'Afrique de l\'Ouest');r.type='button';r.addEventListener('click',fermerMonde);
 tete.appendChild(r);tete.appendChild(el('h1','','Actualités internationales'));m.appendChild(tete);
 m.appendChild(el('p','monde-note','Gros titres des dernières 24 heures, un article par sujet. Un clic ouvre l\'article sur le site d\'origine.'));
-var puces=el('div','monde-sources');puces.id='monde-sources';m.appendChild(puces);
 var corps=el('div','monde-corps'),cadre=el('div','monde-cadre'),liste=el('div','monde-liste'),barre=el('div','monde-barre');liste.id='monde-liste';barre.id='monde-barre';barre.appendChild(el('i'));cadre.appendChild(liste);cadre.appendChild(barre);corps.appendChild(cadre);
 liste.addEventListener('scroll',majBarre,{passive:true});window.addEventListener('resize',majBarre);
 var tirer=function(e){var r=barre.getBoundingClientRect(),h=barre.firstChild.offsetHeight;liste.scrollTop=(liste.scrollHeight-liste.clientHeight)*Math.max(0,Math.min(1,(e.clientY-r.top-h/2)/Math.max(1,r.height-h)))};
@@ -323,11 +322,7 @@ if(pris[a[5]])return false;pris[a[5]]=1;return true;
 });
 }
 function remplirMonde(){
-var puces=id('monde-sources'),liste=id('monde-liste');puces.textContent='';liste.textContent='';
-[['','Toutes']].concat(SRC_MONDE).forEach(function(sc){
-var n=actusVues(sc[0]).length,b=el('button','monde-source'+(srcMonde===sc[0]?' actif':''),sc[1]+' ');
-b.type='button';b.appendChild(el('b','',String(n)));b.addEventListener('click',function(){srcMonde=sc[0];remplirMonde()});puces.appendChild(b);
-});
+var liste=id('monde-liste');liste.textContent='';
 var noms={},sites={};SRC_MONDE.forEach(function(sc){noms[sc[0]]=sc[1];sites[sc[0]]=sc[2]});
 var vus=actusVues(srcMonde);nbMonde=vus.length;
 vus.forEach(function(a){
