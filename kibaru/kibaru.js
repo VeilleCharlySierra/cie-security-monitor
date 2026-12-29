@@ -41,8 +41,8 @@ var fiche=id('fiche'),ficheCarte=id('fiche-carte'),cible=null;
 function ouvrirFiche(o){
 fiche.setAttribute('data-cat',o.cat||'');
 id('fiche-cat').textContent=o.etiquette;
-id('fiche-source').textContent=o.source;
-id('fiche-mode').textContent='('+o.mode+')';
+id('fiche-source').textContent=MULTI?'':o.source;
+id('fiche-mode').textContent=MULTI?'':'('+o.mode+')';
 id('fiche-titre').textContent=o.titre;
 id('fiche-alerte').textContent=o.alerte;
 id('fiche-date').textContent=o.date;
@@ -51,6 +51,7 @@ id('fiche-lieu').textContent=o.lieu;
 id('fiche-texte').textContent=o.texte;
 var lien=id('fiche-lien'),sans=id('fiche-sans-lien');
 if(lien){var bon=/^https?:\/\//.test(o.lien||'');lien.hidden=!bon;if(bon)lien.href=o.lien;if(sans)sans.hidden=bon||!MULTI}
+if(MULTI&&lien&&sans){lien.hidden=true;sans.textContent=o.source?'Sources : '+o.source:'';sans.hidden=!o.source}
 cible=GRAPPER?null:(o.point||null);ficheCarte.style.display=cible?'':'none';   // site public : pas de renvoi du fait vers la carte
 fiche.hidden=false;volets('fiche');
 }
@@ -324,7 +325,7 @@ b.parentNode.classList.toggle('longue',S>H+1);if(S<=H+1)return;
 var h=Math.max(36,b.clientHeight*H/S);i.style.height=h+'px';i.style.top=(b.clientHeight-h)*l.scrollTop/(S-H)+'px';
 }
 var VIE_ACTU=72*36e5,nbMonde=-1;
-setInterval(function(){var m=id('monde');if(m&&!m.hidden&&actusVues(srcMonde).length!==nbMonde)remplirMonde()},6e4);
+setInterval(function(){var m=id('monde');if(m&&!m.hidden&&!window.FAITS_MONDE&&actusVues(srcMonde).length!==nbMonde)remplirMonde()},6e4);
 function actusVues(src){
 var t=Date.now(),pris={};
 return ACTUS.filter(function(a){
@@ -335,6 +336,20 @@ if(pris[a[5]])return false;pris[a[5]]=1;return true;
 }
 function remplirMonde(){
 var liste=id('monde-liste');liste.textContent='';
+if(window.FAITS_MONDE){
+var LM=window.FAITS_MONDE;nbMonde=LM.length;
+LM.forEach(function(x){
+var c=el('article','monde-article monde-fait'),h=el('span','monde-ligne'),d=x.date_fait||x.remonte||x.maj||'';c.setAttribute('tabindex','0');
+h.appendChild(el('span','monde-media',(NOMS[x.cat]||'')+' · '+x.pays));h.appendChild(el('i','',d?jour(String(d).slice(0,16)):''));
+c.appendChild(h);c.appendChild(el('span','monde-titre',x.titre));
+c.appendChild(el('span','monde-texte',(x.lieu&&x.lieu!==x.pays?x.lieu+'. ':'')+x.texte));
+if((x.sources||[]).length)c.appendChild(el('span','monde-sources-fait','Sources : '+x.sources.join(', ')));
+c.addEventListener('click',function(){c.classList.toggle('ouvert');majBarre()});
+liste.appendChild(c);
+});
+if(!LM.length)liste.appendChild(el('p','monde-vide','Aucune actualité pour le moment.'));
+liste.scrollTop=0;majBarre();setTimeout(majBarre,120);return;
+}
 var noms={},sites={};SRC_MONDE.forEach(function(sc){noms[sc[0]]=sc[1];sites[sc[0]]=sc[2]});
 var vus=actusVues(srcMonde);nbMonde=vus.length;
 vus.forEach(function(a){
@@ -391,13 +406,13 @@ function choisir(i,deplacer){
 var f=FAITS[i];
 fiches.forEach(function(x,j){x.classList.toggle('actif',j===i)});
 fiches[i].scrollIntoView({block:'nearest'});
-ouvrirFiche({cat:f[0],etiquette:NOMS[f[0]],source:f[7]||'Presse en ligne',mode:f[8]||'Publié après vérification',titre:f[5],alerte:longue(f[2]),date:jour(f[9]||f[2]),remonte:jour(f[2]),lieu:/\(/.test(f[1])?f[1]:f[1]+' ('+PAYS_FAIT[i]+')',texte:GRAPPER?resume(f[6]):f[6],lien:f[14]||'',point:[f[3],f[4]]});
+ouvrirFiche({cat:f[0],etiquette:NOMS[f[0]],source:f[7]||(MULTI?'':'Presse en ligne'),mode:f[8]||'Publié après vérification',titre:f[5],alerte:longue(f[2]),date:jour(f[9]||f[2]),remonte:jour(f[2]),lieu:/\(/.test(f[1])?f[1]:f[1]+' ('+PAYS_FAIT[i]+')',texte:GRAPPER?resume(f[6]):f[6],lien:f[14]||'',point:[f[3],f[4]]});
 fiches[i].classList.add('actif');
 if(carte&&deplacer&&!etroit()&&!GRAPPER)carte.flyTo([f[3],f[4]],Math.max(carte.getZoom(),8.5),{duration:.6});
 }
 function afficher(){
 if(MULTI)majPuces();
-var depuis=REFERENCE-JOURS[etat.periode]*864e5,ordre=[],n=0;
+var depuis=(MULTI?Date.now():REFERENCE)-JOURS[etat.periode]*864e5,ordre=[],n=0;
 FAITS.forEach(function(f,i){
 var ok=(MULTI?((!etat.pays||PAYS_FAIT[i]===etat.pays)&&(!etat.zone||ZONE_FAIT[i]===etat.zone)):(etat.region||PAYS_FAIT[i]===ICI))&&etat.cats[f[0]]&&Date.parse(f[2]+'Z')>=depuis&&(!etat.q||(f[5]+' '+f[1]+' '+f[6]).toLowerCase().indexOf(etat.q)>-1);
 fiches[i].style.display=ok?'':'none';
@@ -886,9 +901,15 @@ D.faits.forEach(function(f){GRAVITES.forEach(function(g){if(f[5].indexOf(g[0])>-
 (function(){function il(m){return new Date(Date.now()-m*6e4).toISOString().slice(0,16)}
 D.faits.forEach(function(f){if(f[5].indexOf('affrontements entre groupes de jeunes')>-1){f[2]=il(25);f[9]=il(40);f[15]={vu:il(8)}}
 if(f[5].indexOf("Panne majeure d'un réseau social")>-1){f[2]=il(50);f[9]=il(70);f[15]={national:true,vu:il(12)}}})})();
-window.SOURCES_MONDE=[["f24", "France 24", "https://www.france24.com/fr/"], ["rfi", "RFI", "https://www.rfi.fr/fr/"], ["cnn", "CNN", "https://edition.cnn.com/world"], ["bbc", "BBC", "https://www.bbc.com/news/world"], ["sputnik", "Sputnik Afrique", "https://fr.sputniknews.africa/"], ["aj", "Al Jazeera", "https://www.aljazeera.com/"], ["gnews", "Google News", "https://news.google.com/"]];window.ACTUS_MONDE=[["f24", "2026-12-28T04:47", "Cuba affirme son droit à se défendre et nie toute menace contre les États-Unis", "https://www.france24.com/fr/info-en-continu/20261228-cuba-souligne-son-droit-l%C3%A9gitime-%C3%A0-se-d%C3%A9fendre-et-d%C3%A9ment-menacer-les-%C3%A9tats-unis", "", "cuba"], ["f24", "2026-12-28T01:45", "Liban : explosions au sud de Beyrouth, le Hezbollah parle d'un accident industriel", "https://www.france24.com/fr/info-en-continu/20261228-liban-trois-explosions-%C3%A9branlent-la-banlieue-sud-de-beyrouth-un-immeuble-en-flammes", "", "liban"], ["f24", "2026-12-27T20:38", "Serbie : Radomir Saicic, candidat de la Liste étudiante, élu président", "https://www.france24.com/fr/europe/20261227-serbie-la-liste-%C3%A9tudiante-revendique-la-victoire-son-candidat-radomir-saicic-%C3%A9lu-pr%C3%A9sident", "", "serbie"], ["f24", "2026-12-27T18:29", "Soudan : des milliers de civils fuient les combats, l'Éthiopie de nouveau accusée d'ingérence", "https://www.france24.com/fr/info-en-continu/20261227-soudan-des-milliers-de-personnes-fuient-les-combats-addis-abeba-%C3%A0-nouveau-accus%C3%A9-d-ing%C3%A9rence", "", "soudan"], ["f24", "2026-12-27T18:19", "Mistral fait état d'un incident de sécurité survenu en novembre", "https://www.france24.com/fr/info-en-continu/20261227-incident-de-s%C3%A9curit%C3%A9-en-novembre-chez-mistral-qui-a-depuis-renforc%C3%A9-sa-plateforme", "", ""], ["f24", "2026-12-27T14:45", "Cuba : la gauche française demande à Paris de réagir à la menace américaine", "https://www.france24.com/fr/info-en-continu/20261227-m%C3%A9lenchon-d%C3%A9nonce-la-pr%C3%A9paration-d-une-invasion-violente-et-destructrice-%C3%A0-cuba-par-les-%C3%A9tats-unis", "", "cuba"], ["f24", "2026-12-27T12:59", "Guyane : Sébastien Lecornu attendu le 31 décembre auprès des militaires engagés contre l'orpaillage illégal", "https://www.france24.com/fr/info-en-continu/20261227-lecornu-en-guyane-le-31-d%C3%A9cembre-aupr%C3%A8s-des-militaires-qui-luttent-contre-l-orpaillage-ill%C3%A9gal", "", ""], ["rfi", "2026-12-28T05:27", "Liban : des explosions au sud de Beyrouth, le Hezbollah évoque un accident industriel", "https://www.rfi.fr/fr/moyen-orient/20261228-liban-des-explosions-retentissent-au-sud-de-beyrouth-le-hezbollah-invoque-un-accident-industriel", "", "liban"], ["rfi", "2026-12-27T13:13", "Présidentielle en Serbie : une chercheuse revient sur l'enjeu de la transition institutionnelle", "https://www.rfi.fr/fr/podcasts/invit%C3%A9-international/20261227-pr%C3%A9sidentielle-en-serbie-l-enjeu-est-d-achever-la-transition-institutionnelle-pour-la-chercheuse-marina-glamotchak", "", "serbie"], ["rfi", "2026-12-27T23:00", "Afrique du Sud : comment le vin sud-africain s'est imposé dans le monde", "https://www.rfi.fr/fr/podcasts/afrique-%C3%A9conomie/20261227-produits-africains-et-f%C3%AAtes-de-fin-d-ann%C3%A9e-le-vin-sud-africain-la-recette-d-un-succ%C3%A8s-mondial-1-5?PcNCvtcnHj", "", ""], ["bbc", "2026-12-28T08:37", "Frappe américaine contre Cuba : ce que l'on sait de l'attaque annoncée par Donald Trump", "https://www.bbc.com/afrique/articles/cq4ggz82e4j2o", "", "cuba"], ["bbc", "2026-12-27T13:51", "Deepfakes pornographiques : une étude en attribue l'origine à un petit groupe de formateurs", "https://www.bbc.com/afrique/articles/cqm2j7kyl0lko", "", ""], ["bbc", "2026-12-27T11:21", "Rétrospective : dix événements qui ont marqué l'Afrique et le monde en 2026", "https://www.bbc.com/afrique/articles/cx24430p1pn0o", "", ""], ["gnews", "2026-12-28T10:09", "Cuba : selon Donald Trump, Washington a prévenu les autorités cubaines avant la frappe", "https://www.rtl.fr/actu/international/en-direct-vers-une-operation-americaine-a-cuba-les-etats-unis-lancent-une-frappe-de-precision-trump-affirme-qu-une-installation-militaire-au-port-de-la-havane-a-ete-detruite-7900711134", "RTL", "cuba"], ["gnews", "2026-12-28T09:21", "Allemagne : onze disparus après l'effondrement d'un immeuble à Leverkusen", "https://www.lemonde.fr/international/article/2026/12/28/en-allemagne-11-personnes-portees-disparues-apres-l-effondrement-d-un-immeuble_6826045_3210.html", "Le Monde", "allemagne-leverkusen"], ["gnews", "2026-12-28T08:00", "Bangladesh : menacée d'exécution, l'ancienne dirigeante surnommée la « Bégum de fer » filmée à la frontière indienne", "https://www.lefigaro.fr/international/qu-elle-vienne-menacee-d-execution-au-bangladesh-la-begum-de-fer-filmee-a-un-poste-frontiere-avec-l-inde-20261228", "Le Figaro", "bangladesh"], ["gnews", "2026-12-28T06:41", "Ukraine : trois morts dans une frappe russe nocturne sur Zaporijia", "https://www.lemonde.fr/international/live/2026/12/28/en-direct-guerre-en-ukraine-trois-personnes-tuees-dans-une-frappe-russe-a-zaporijia-au-cours-de-la-nuit_6825724_3210.html", "Le Monde", "ukraine"], ["gnews", "2026-12-28T06:17", "Japon : deux condamnés à mort exécutés par pendaison", "https://www.cnews.fr/monde/2026-12-28/japon-deux-prisonniers-condamnes-mort-executes-par-pendaison-1979689", "CNews", "japon"], ["gnews", "2026-12-28T05:26", "Serbie : le portrait de Radomir Saicic, professeur de chimie élu président", "https://information.tv5monde.com/international/serbie-ce-que-lon-sait-de-radomir-saicic-le-professeur-de-chimie-vainqueur-de-la-presidentielle-2850512", "TV5 Monde", "serbie"], ["gnews", "2026-12-27T19:10", "Iran : Washington aurait proposé des pourparlers directs dans une lettre secrète", "https://www.i24news.tv/fr/actu/international/artc-lettre-secrete-a-l-iran-washington-aurait-propose-des-pourparlers-directs-dans-les-prochains-jours", "i24NEWS", "iran"], ["gnews", "2026-12-27T16:19", "Israël : une centaine d'interpellations et 31 policiers blessés lors d'une manifestation à Tel-Aviv", "https://www.bfmtv.com/international/moyen-orient/israel/manifestation-antigouvernementale-a-tel-aviv-a-l-appel-de-benjamin-netanyahu-une-centaine-de-personnes-interpellees-31-policiers-blesses_AD-202612270167.html", "BFM", "israel"], ["gnews", "2026-12-28T10:17", "Cuba : Donald Trump évoque 32 bombes, la mission cubaine à l'ONU dénonce une atteinte à sa souveraineté", "https://www.lemonde.fr/international/live/2026/12/28/en-direct-cuba-donald-trump-annonce-que-les-etats-unis-ont-mene-une-frappe-de-precision-dans-le-port-de-la-havane_6826037_3210.html", "Le Monde", "cuba"], ["gnews", "2026-12-28T09:10", "Ukraine : Volodymyr Zelensky revendique une frappe en Russie menée uniquement avec des missiles ukrainiens", "https://www.leparisien.fr/international/ukraine/guerre-en-ukraine-une-operation-cruciale-zelensky-revendique-une-attaque-inedite-en-russie-avec-exclusivement-des-missiles-ukrainiens-28-12-2026-2S23FVJZ5FEY3FWPB63Q2I3FJA.php", "Le Parisien", "ukraine"], ["aj", "2026-12-28T06:31", "Paraguay : des habitants quittent leurs maisons inondées, le fleuve atteint un niveau record", "https://www.aljazeera.com/video/newsfeed/2026/12/28/residents-flee-flooded-homes-in-paraguay-as-river-rises-to-a-record-level", "", "paraguay"], ["aj", "2026-12-28T05:19", "Football : des supporters de Manchester United manifestent alors que le club quitte la dernière place", "https://www.aljazeera.com/video/newsfeed/2026/12/28/red-rebellion-fans-protest-as-united-climb-off-bottom-of-table", "", ""], ["aj", "2026-12-28T03:55", "États-Unis : Donald Trump juge la Réserve fédérale plus « dangereuse » que la Chine ou la Russie", "https://www.aljazeera.com/economy/2026/12/28/trump-says-us-federal-reserve-more-dangerous-enemy-than-china-or-russia", "", "fed"], ["aj", "2026-12-28T03:41", "Japon : deux condamnés à mort exécutés, selon la presse locale", "https://www.aljazeera.com/news/2026/12/28/japan-executes-two-death-row-inmates-local-media-report", "", "japon"], ["aj", "2026-12-28T03:36", "Singapour : la société Megaspeed poursuivie pour transfert illégal de puces Nvidia", "https://www.aljazeera.com/economy/2026/12/28/singapore-charges-megaspeed-with-illegally-transferring-nvidia-chips", "", ""], ["aj", "2026-12-28T02:16", "Liban : trois explosions dans la banlieue sud de Beyrouth", "https://www.aljazeera.com/video/newsfeed/2026/12/28/three-explosions-in-beiruts-southern-suburbs", "", "liban"], ["sputnik", "2026-12-27T16:09", "Niger : la finale de la compétition de lutte Kokowa réunit jusqu'aux Premiers ministres", "https://fr.sputniknews.africa/20261227/au-niger-la-finale-de-la-competition-de-lutte--kokowa-attire-jusquaux-premiers-ministres-1092107690.html", "", ""], ["sputnik", "2026-12-27T11:58", "Cuba : Washington accentue la pression, une base mobile signalée près de l'île", "https://fr.sputniknews.africa/20261227/tension-autour-de-cuba-washington-accroit-la-pression-une-base-mobile-reperee-a-proximite-de-lile-1092101110.html", "", "cuba"], ["sputnik", "2026-12-25T09:13", "Ukraine : le ministère russe de la Défense affirme que Kiev a violé le cessez-le-feu 3 210 fois en 24 heures", "https://fr.sputniknews.africa/20261225/les-forces-ukrainiennes-ont-viole-le-cessez-le-feu-3210-fois-en-24-h-annonce-la-defense-1092053581.html", "", "ukraine"], ["sputnik", "2026-12-24T09:06", "Ukraine : Moscou affirme que Kiev a violé le cessez-le-feu 346 fois depuis minuit", "https://fr.sputniknews.africa/20261224/kiev-a-deja-viole-le-cessez-le-feu-a-346-reprises-depuis-minuit---ministere-russe-de-la-defense-1092025331.html", "", "ukraine"], ["sputnik", "2026-12-23T06:00", "Tribune de Viktor Medvedtchouk sur un « espace militaire » nordique pour l'Ukraine", "https://fr.sputniknews.africa/20261223/danemark-norvege-et-suede-developpent-un-espace-militaire-pour-lukraine-par-viktor-medvedtchouk-1091983874.html", "", ""], ["sputnik", "2026-12-22T10:27", "Moscou : lancement du 13e concours international de photojournalisme Stenine", "https://fr.sputniknews.africa/20261222/le-13e-concours-international-de-photojournalisme-stenine-a-ete-lance-a-moscou-1091972164.html", "", ""]];
+window.SOURCES_MONDE=[];window.ACTUS_MONDE=[];
 window.PLUSIEURS_PAYS=true;window.PAGES_PAR_PAYS=true;
-demarrer(D);
+(function(){var fini=false;function iso(t){return t?new Date(t).toISOString().slice(0,16):''}
+function partir(L){if(fini)return;fini=true;var monde=[];(Array.isArray(L)?L:[]).forEach(function(x){
+if(x.zone==='cedeao'&&x.lat!=null&&x.lon!=null){var u=x.en_cours?{vu:iso(x.vu||x.maj)}:{termine:true,fin:iso(x.remonte||x.maj)};if(x.national)u.national=true;if(x.grave)u.grave=true;
+D.faits.push([x.cat,x.lieu||x.ville||x.pays,iso(x.remonte||x.maj),x.lat,x.lon,x.titre,x.texte,(x.sources||[]).join(', '),'',iso(x.date_fait)||iso(x.remonte||x.maj),x.matrice||[],'',x.commune||'',!!x.crapuleux,'',u])}
+else monde.push(x)});window.FAITS_MONDE=monde;demarrer(D)}
+try{fetch('https://moffjvuoismcknetdzfd.supabase.co/rest/v1/rpc/kibaru_faits',{method:'POST',headers:{apikey:'sb_publishable_Zyd6s-ALJxaG0vp1sNdSKw_9e4tvT-W','Content-Type':'application/json'},body:'{}'}).then(function(r){return r.ok?r.json():[]}).then(partir).catch(function(){partir([])})}catch(e){partir([])}
+setTimeout(function(){partir([])},5000)})();
 function id(x){return document.getElementById(x)}
 id('espace-compte').textContent="Sur la plateforme en ligne, cet espace sert à régler le niveau de risque, à afficher la bande d'urgence et à publier un fait.";
 id('espace-bouton').addEventListener('click',function(e){e.stopPropagation();id('espace').hidden=!id('espace').hidden});
