@@ -305,7 +305,6 @@ if(!m){
 m=el('section','monde');m.id='monde';m.setAttribute('aria-label','Actualités internationales');document.body.appendChild(m);
 var tete=el('div','monde-tete'),r=el('button','monde-retour','‹ Carte de l\'Afrique de l\'Ouest');r.type='button';r.addEventListener('click',fermerMonde);
 tete.appendChild(r);tete.appendChild(el('h1','','Actualités internationales'));m.appendChild(tete);
-m.appendChild(el('p','monde-note','Actualités des trois derniers jours.'));
 var corps=el('div','monde-corps'),cadre=el('div','monde-cadre'),liste=el('div','monde-liste'),barre=el('div','monde-barre');liste.id='monde-liste';barre.id='monde-barre';barre.appendChild(el('i'));cadre.appendChild(liste);cadre.appendChild(barre);corps.appendChild(cadre);
 liste.addEventListener('scroll',majBarre,{passive:true});window.addEventListener('resize',majBarre);
 var tirer=function(e){var r=barre.getBoundingClientRect(),h=barre.firstChild.offsetHeight;liste.scrollTop=(liste.scrollHeight-liste.clientHeight)*Math.max(0,Math.min(1,(e.clientY-r.top-h/2)/Math.max(1,r.height-h)))};
