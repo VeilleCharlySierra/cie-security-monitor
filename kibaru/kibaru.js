@@ -24,7 +24,7 @@ var RUBRIQUES=D.rubriques,VOLS=D.vols||{departs:[],arrivees:[]};
 var URGENCE=D.urgence.texte||'';
 ihm.setAttribute('data-urgence',D.urgence.actif&&URGENCE?'oui':'non');
 var NIVEAUX=[['stable','STABLE'],['vigilance','VIGILANCE'],['eleve','ÉLEVÉ'],['critique','CRITIQUE']];
-var REFERENCE=Date.now(),JOURS={'24 heures':1,'1 semaine':7,'1 mois':31};
+var REFERENCE=Date.now(),JOURS={'24 heures':1,'72 heures':3,'1 semaine':7,'1 mois':31};
 var deux=function(n){return (n<10?'0':'')+n};
 function heure(){var d=new Date();document.getElementById('horloge').textContent=deux(d.getUTCDate())+'/'+deux(d.getUTCMonth()+1)+'/'+d.getUTCFullYear()+' '+deux(d.getUTCHours())+':'+deux(d.getUTCMinutes())+':'+deux(d.getUTCSeconds())+' UTC'}
 heure();setInterval(heure,1000);
@@ -187,7 +187,22 @@ etat.cats[c[0]]=true;
 var l=el('label'),x=el('input');x.type='checkbox';x.name='cat';x.value=c[0];x.checked=true;
 l.setAttribute('data-cat',c[0]);l.appendChild(x);l.appendChild(el('i'));l.appendChild(document.createTextNode(c[1]));id('cats').appendChild(l);
 });
-function cocher(oui){[].forEach.call(id('cats').querySelectorAll('input'),function(x){x.checked=oui;etat.cats[x.value]=oui});afficher()}
+function cocher(oui){[].forEach.call(id('cats').querySelectorAll('input'),function(x){x.checked=oui;if(!MULTI)etat.cats[x.value]=oui});if(!MULTI)afficher()}
+if(MULTI){
+id('bouton-filtre').lastChild.nodeValue='Catégorie';
+var vf=id('filtres'),tri=[].filter.call(vf.children,function(e){return e.tagName==='H3'})[1];
+if(tri){while(tri.nextSibling)vf.removeChild(tri.nextSibling);vf.removeChild(tri)}
+var okCats=el('button','ok-cats','OK');okCats.type='button';vf.appendChild(okCats);
+okCats.addEventListener('click',function(){
+var cs=[].slice.call(id('cats').querySelectorAll('input')),aucune=!cs.some(function(x){return x.checked});
+cs.forEach(function(x){etat.cats[x.value]=aucune||x.checked});   // rien de coché = toutes les catégories
+vf.hidden=true;id('bouton-filtre').setAttribute('aria-expanded','false');afficher();
+});
+var sp=id('periode');sp.textContent='';
+[['24 heures','Période : 24 h'],['72 heures','Période : 72 h'],['1 semaine','Période : 1 semaine']].forEach(function(o){var x=el('option','',o[1]);x.value=o[0];sp.appendChild(x)});
+sp.value=etat.periode='24 heures';
+var rp=id('rapport-periode');if(rp){var o72=el('option','','72 heures');rp.insertBefore(o72,rp.options[1])}
+}
 id('tout').addEventListener('click',function(){cocher(true)});
 id('aucun').addEventListener('click',function(){cocher(false)});
 var puces=id('choix-cats');
@@ -213,9 +228,9 @@ var fj=null;
 if(MULTI){
 pastilles(puces);
 var fb=el('div','rubrique'),fp=el('button','puce'),fl=el('div','deroulant verre'),ft=el('div','deroulant-tete'),fx=el('button','fermer','×'),fc=el('div','pastilles-volet'),fcorps=el('div','deroulant-corps'),fn=el('b','zero','0');
-fp.setAttribute('aria-expanded','false');fp.appendChild(document.createTextNode('Faits du jour '));fp.appendChild(fn);fp.insertAdjacentHTML('beforeend',CHEVRON);
-ft.appendChild(el('h3','','Faits du jour'));fx.setAttribute('aria-label','Fermer');ft.appendChild(fx);
-pastilles(fc);fl.appendChild(ft);fl.appendChild(fc);fl.appendChild(fcorps);
+fp.setAttribute('aria-expanded','false');fp.appendChild(document.createTextNode('Faits sélectionnés '));fp.appendChild(fn);fp.insertAdjacentHTML('beforeend',CHEVRON);
+ft.appendChild(el('h3','','Faits sélectionnés'));fx.setAttribute('aria-label','Fermer');ft.appendChild(fx);
+fl.appendChild(ft);fl.appendChild(fcorps);
 fx.addEventListener('click',function(){fp.setAttribute('aria-expanded','false')});
 fp.addEventListener('click',function(e){e.stopPropagation();var ouvert=fp.getAttribute('aria-expanded')==='true';volets('rubrique');fermerRubriques(fp);fp.setAttribute('aria-expanded',ouvert?'false':'true')});
 fl.addEventListener('click',function(e){e.stopPropagation()});
@@ -223,18 +238,16 @@ fb.appendChild(fp);fb.appendChild(fl);
 var apres=barre.querySelector('.rubrique');barre.insertBefore(fb,apres?apres.nextSibling:barre.firstChild);
 fj={bouton:fp,corps:fcorps,compte:fn};
 }
-function majFaitsJour(){
+function majFaitsJour(choisis){
 if(!fj)return;
-var auj=new Date().toISOString().slice(0,10),n=0;fj.corps.textContent='';
-FAITS.map(function(f,i){return i}).filter(function(i){var f=FAITS[i];return f[2].slice(0,10)===auj&&(!etat.pays||PAYS_FAIT[i]===etat.pays)&&etat.cats[f[0]]})
-.sort(function(a,b){return FAITS[a][2]<FAITS[b][2]?1:-1})
-.forEach(function(i){
+var n=0;fj.corps.textContent='';
+(choisis||[]).forEach(function(i){
 var f=FAITS[i],a=el('article','fait-jour',null);a.setAttribute('data-cat',f[0]);a.setAttribute('tabindex','0');
-a.appendChild(el('small','',NOMS[f[0]]+' · '+f[1]+' · '+f[2].slice(11,16)));a.appendChild(el('strong','',f[5]));
+a.appendChild(el('small','',NOMS[f[0]]+' · '+f[1]+' · '+court(f[2])+' '+f[2].slice(11,16)));a.appendChild(el('strong','',f[5]));
 a.addEventListener('click',function(){fj.bouton.setAttribute('aria-expanded','false');choisir(i,false)});
 fj.corps.appendChild(a);n++;
 });
-if(!n)fj.corps.appendChild(el('p','',"Aucun fait aujourd'hui pour ce choix."));
+if(!n)fj.corps.appendChild(el('p','',"Aucun fait pour cette sélection."));
 fj.compte.textContent=n;fj.compte.className=n?'':'zero';
 }
 FAITS.forEach(function(f,i){
@@ -292,7 +305,7 @@ if(!m){
 m=el('section','monde');m.id='monde';m.setAttribute('aria-label','Actualités internationales');document.body.appendChild(m);
 var tete=el('div','monde-tete'),r=el('button','monde-retour','‹ Carte de l\'Afrique de l\'Ouest');r.type='button';r.addEventListener('click',fermerMonde);
 tete.appendChild(r);tete.appendChild(el('h1','','Actualités internationales'));m.appendChild(tete);
-m.appendChild(el('p','monde-note','Gros titres des dernières 24 heures, un article par sujet. Un clic ouvre l\'article sur le site d\'origine.'));
+m.appendChild(el('p','monde-note','Actualités des trois derniers jours.'));
 var corps=el('div','monde-corps'),cadre=el('div','monde-cadre'),liste=el('div','monde-liste'),barre=el('div','monde-barre');liste.id='monde-liste';barre.id='monde-barre';barre.appendChild(el('i'));cadre.appendChild(liste);cadre.appendChild(barre);corps.appendChild(cadre);
 liste.addEventListener('scroll',majBarre,{passive:true});window.addEventListener('resize',majBarre);
 var tirer=function(e){var r=barre.getBoundingClientRect(),h=barre.firstChild.offsetHeight;liste.scrollTop=(liste.scrollHeight-liste.clientHeight)*Math.max(0,Math.min(1,(e.clientY-r.top-h/2)/Math.max(1,r.height-h)))};
@@ -311,7 +324,7 @@ var l=id('monde-liste'),b=id('monde-barre');if(!l||!b)return;var H=l.clientHeigh
 b.parentNode.classList.toggle('longue',S>H+1);if(S<=H+1)return;
 var h=Math.max(36,b.clientHeight*H/S);i.style.height=h+'px';i.style.top=(b.clientHeight-h)*l.scrollTop/(S-H)+'px';
 }
-var VIE_ACTU=24*36e5,nbMonde=-1;
+var VIE_ACTU=72*36e5,nbMonde=-1;
 setInterval(function(){var m=id('monde');if(m&&!m.hidden&&actusVues(srcMonde).length!==nbMonde)remplirMonde()},6e4);
 function actusVues(src){
 var t=Date.now(),pris={};
@@ -331,7 +344,7 @@ var h=el('span','monde-ligne');h.appendChild(el('span','monde-media',(noms[a[0]]
 c.appendChild(h);c.appendChild(el('span','monde-titre',a[2]));liste.appendChild(c);
 });
 if(!vus.length){
-var v=el('p','monde-vide',srcMonde?'Aucun gros titre de '+noms[srcMonde]+' dans les dernières 24 heures.':'Aucun gros titre dans les dernières 24 heures.');liste.appendChild(v);
+var v=el('p','monde-vide',srcMonde?'':'Aucune actualité dans les trois derniers jours.');liste.appendChild(v);
 if(srcMonde&&sites[srcMonde]){var l=el('a','monde-site','Ouvrir le site de '+noms[srcMonde]);l.href=sites[srcMonde];l.target='_blank';l.rel='noopener nofollow';liste.appendChild(l)}
 }
 liste.scrollTop=0;majBarre();setTimeout(majBarre,120);
@@ -384,7 +397,7 @@ fiches[i].classList.add('actif');
 if(carte&&deplacer&&!etroit()&&!GRAPPER)carte.flyTo([f[3],f[4]],Math.max(carte.getZoom(),8.5),{duration:.6});
 }
 function afficher(){
-if(MULTI){majPuces();majFaitsJour()}
+if(MULTI)majPuces();
 var depuis=REFERENCE-JOURS[etat.periode]*864e5,ordre=[],n=0;
 FAITS.forEach(function(f,i){
 var ok=(MULTI?((!etat.pays||PAYS_FAIT[i]===etat.pays)&&(!etat.zone||ZONE_FAIT[i]===etat.zone)):(etat.region||PAYS_FAIT[i]===ICI))&&etat.cats[f[0]]&&Date.parse(f[2]+'Z')>=depuis&&(!etat.q||(f[5]+' '+f[1]+' '+f[6]).toLowerCase().indexOf(etat.q)>-1);
@@ -395,6 +408,7 @@ if(fixes[i])fixes[i].style.display=ok&&!GRAPPER?'':'none';
 });
 if(GRAPPER){DERNIERS=ordre.slice();grapper()}
 ordre.sort(function(a,b){var x=FAITS[a][2]<FAITS[b][2]?1:-1;return etat.ordre==='recent'?x:-x});
+if(MULTI)majFaitsJour(ordre);
 var max=MULTI&&!etat.pays?40:10;   // sur l'accueil le fil défile : il montre plus de faits
 ordre.forEach(function(i,k){boite.insertBefore(fiches[i],vide);fiches[i].style.display=k<max?'':'none'});
 id('compte').textContent=n>max?max+' sur '+n:n+(n>1?' faits':' fait');
@@ -404,10 +418,11 @@ id('bouton-filtre').classList.toggle('actif',actif);
 }
 id('filtre').addEventListener('input',function(e){etat.q=e.target.value.trim().toLowerCase();afficher()});
 id('periode').addEventListener('change',function(e){etat.periode=e.target.value;afficher()});
-id('bouton-filtre').addEventListener('click',function(e){e.stopPropagation();var f=id('filtres'),ouvrir=f.hidden;volets('filtres');f.hidden=!ouvrir;e.currentTarget.setAttribute('aria-expanded',ouvrir?'true':'false')});
+id('bouton-filtre').addEventListener('click',function(e){e.stopPropagation();var f=id('filtres'),ouvrir=f.hidden;volets('filtres');if(MULTI&&ouvrir)majPuces();if(MULTI&&ouvrir){var bas=id('barre').getBoundingClientRect().bottom,serre=id('barre').scrollWidth>id('barre').clientWidth+1||innerWidth<700;f.classList.toggle('pose',serre);(serre?document.body:document.querySelector('.zone-filtre')).appendChild(f);f.style.setProperty('--haut-filtres',Math.round(bas+6)+'px')}f.hidden=!ouvrir;e.currentTarget.setAttribute('aria-expanded',ouvrir?'true':'false')});
 id('filtres').addEventListener('click',function(e){e.stopPropagation()});
 id('filtres').addEventListener('change',function(e){
 var c=e.target;
+if(MULTI)return;
 if(c.name==='cat')etat.cats[c.value]=c.checked;
 if(c.name==='ordre')etat.ordre=c.value;
 afficher();
